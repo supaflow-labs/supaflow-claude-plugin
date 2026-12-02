@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "supaflow",
-      "description": "Build, run, monitor, and troubleshoot data pipelines through the hosted Supaflow MCP connection. No local CLI required.",
+      "description": "Build, run, monitor, and troubleshoot data pipelines through the hosted Supaflow MCP connection. Build Python sources and manage private Docker agents when the target host and CLI are accessible.",
       "category": "productivity",
       "source": "./plugins/supaflow",
       "homepage": "https://www.supa-flow.io/agentic-data-pipelines/claude-plugin"

@@ -1,10 +1,14 @@
 # Plugin distribution and migration
 
+## Version 0.4.2 review
+
+Both CLI skills match [shared skills commit 490fa7132b186642ad2e2429a19bed9f4769304e](https://github.com/supaflow-labs/supaflow-connector-dev-skills/commit/490fa7132b186642ad2e2429a19bed9f4769304e) byte for byte. Release verification includes a fresh scaffold with the released CLI and SDK default and trials of the exact provider archive.
+
 ## Source boundaries
 
 The repository's `.claude-plugin/marketplace.json` is a catalog. It points at two self-contained packages:
 
-- `plugins/supaflow`: original identity `supaflow`, display name Supaflow, hosted HTTP MCP only.
+- `plugins/supaflow`: original identity `supaflow`, display name Supaflow, hosted HTTP MCP with optional CLI-aware Python connector and private-agent skills.
 - `plugins/supaflow-code`: identity `supaflow-code`, display name Supaflow Code, local CLI-backed stdio MCP plus CLI workflows; supported in Claude Code only.
 
 Keep the existing marketplace name `supaflow` so repository registration remains stable. Plugin entry names match the corresponding manifest names. Source paths are relative to the repository root. Every package contains its own README, license, manifest, MCP config, and referenced skill files; no sibling or repository-root runtime dependency is allowed.
@@ -13,7 +17,7 @@ The editions have different execution contracts, not duplicate backends. The hos
 
 ## Public directory versus GitHub installs
 
-Submit only `plugins/supaflow` for the MCP-only public listing. Do not upload the repository root, which contains both editions and contributor tests. A ZIP must contain the contents of that folder or that folder as its sole top-level entry.
+Submit only `plugins/supaflow` for the public listing. Do not upload the repository root, which contains both editions and contributor tests. A ZIP must contain the contents of that folder or that folder as its sole top-level entry.
 
 Supaflow Code is distributed through this repository's GitHub marketplace. Users add the repository, then install `supaflow-code@supaflow`. Do not submit the Code package as the browser/Desktop marketplace edition, or imply it works in sandboxed chat environments.
 

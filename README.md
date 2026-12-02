@@ -4,7 +4,7 @@ This repository is the GitHub marketplace for two independent [Supaflow](https:/
 
 | Package | Installable name | Intended use | Execution surface |
 | --- | --- | --- | --- |
-| [Supaflow](plugins/supaflow/README.md) | `supaflow` | Public marketplace submission; Claude web, Desktop chat, Cowork, and hosted workflows in Claude Code | Production HTTP MCP with OAuth; no local executable |
+| [Supaflow](plugins/supaflow/README.md) | `supaflow` | Public marketplace submission; Claude web, Desktop chat, Cowork, and hosted workflows in Claude Code | Production HTTP MCP with OAuth plus optional connector and agent skills for CLI-capable sessions |
 | [Supaflow Code](plugins/supaflow-code/README.md) | `supaflow-code` | GitHub installs in Claude Code with a local shell | Local CLI-backed stdio MCP, CLI commands, and private-agent lifecycle support |
 
 ## Install from GitHub in Claude Code
@@ -72,7 +72,7 @@ This starts a real session and can launch the configured local MCP process. Vali
 
 ## Migration and distribution
 
-Existing users who installed `supaflow` for local CLI workflows should install `supaflow-code@supaflow` instead. The original `supaflow` identity is retained for hosted MCP. CLI credentials and hosted OAuth grants remain separate; do not reuse a connection label as proof of identity.
+Existing users who installed `supaflow` for local stdio MCP workflows should install `supaflow-code@supaflow` instead. The original `supaflow` identity is retained for hosted MCP. CLI credentials and hosted OAuth grants remain separate; do not reuse a connection label as proof of identity.
 
 See [distribution and migration](docs/PLUGIN_DISTRIBUTION.md) for package-only submission boundaries, account verification, host permission controls, and live-test expectations. Runtime edits increment the affected package's version.
 
