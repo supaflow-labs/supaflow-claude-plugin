@@ -5,7 +5,7 @@ description: Use Supaflow's hosted MCP connection to discover datasources, build
 
 # Supaflow hosted workflows
 
-Use only the hosted Supaflow connection at `https://app.supa-flow.io/mcp`. This package supports Claude web, Desktop chat, Cowork, and Claude Code without a local executable. It does not provide shell workflows or a local-agent management surface.
+For hosted workspace operations, use only the hosted Supaflow connection at `https://app.supa-flow.io/mcp`. This package supports Claude web, Desktop chat, Cowork, and Claude Code without a local executable. For Python connector development or private-agent operations, route directly to the bundled local skill before the hosted connection gate. Follow that skill’s intended-host capability checks.
 
 ## Enable hosted access before connecting
 
@@ -27,6 +27,8 @@ If access is denied, check the active Supaflow account and saved permissions bef
 | Request | Skill |
 | --- | --- |
 | Get started, connect/reconnect, choose a workspace, or check setup readiness | [supaflow-setup](../supaflow-setup/SKILL.md) |
+| Build or test a Python source connector | [build-supaflow-connector](../build-supaflow-connector/SKILL.md) |
+| Manage a private Docker agent or deploy a built connector | [manage-supaflow-agent](../manage-supaflow-agent/SKILL.md) |
 | Discover, create, edit, test, or refresh datasources | `supaflow-datasources` |
 | Discover, inspect, create, edit, delete, or sync pipelines | `supaflow-pipelines` |
 | Inspect, monitor, diagnose, or cancel jobs | `supaflow-jobs` |
@@ -45,4 +47,4 @@ For "build a pipeline," discover existing datasources and pipelines first. Do no
 - Never send plaintext credentials, passwords, tokens, private keys, or datasource secrets through MCP input or chat. Use connector OAuth, the Supaflow dashboard, or a supported encrypted/server-side-copy flow.
 - Do not change the host's tool permissions or attempt to preapprove tools on the user's behalf. `Always allow` is a user or administrator setting, not a packaged permission default.
 - Do not create a second sync after an ambiguous response. Reconcile current jobs first. Read-only dependency errors may be retried only when `retryable: true` is returned; honor `retry_after_ms`, keep attempts bounded, and stop on authorization, validation, or not-found errors.
-- The hosted server cannot install, start, stop, upgrade, inspect local logs for, or remove private agents. For local-agent lifecycle requests, explain that Supaflow Code in Claude Code or the dashboard's agent setup workflow is required. Do not attempt a shell fallback.
+- The hosted server cannot install, start, stop, upgrade, inspect local logs for, or remove private agents. Use the bundled agent skill for these requests. If the intended host shell, CLI or Docker is unavailable, give the user the relevant host commands.
