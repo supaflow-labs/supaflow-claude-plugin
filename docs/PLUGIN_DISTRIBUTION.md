@@ -1,6 +1,6 @@
 # Plugin distribution and migration
 
-## Version 0.4.2 review
+## Version 0.4.3 review
 
 Both CLI skills match [shared skills commit 490fa7132b186642ad2e2429a19bed9f4769304e](https://github.com/supaflow-labs/supaflow-connector-dev-skills/commit/490fa7132b186642ad2e2429a19bed9f4769304e) byte for byte. Release verification includes a fresh scaffold with the released CLI and SDK default and trials of the exact provider archive.
 
