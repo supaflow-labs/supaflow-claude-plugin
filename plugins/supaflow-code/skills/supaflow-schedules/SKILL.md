@@ -1,13 +1,13 @@
 ---
 name: supaflow-schedules
-description: Cron schedules and timezone handling
+description: Create and inspect Supaflow schedules, interpret cron timing, and monitor schedule execution history in Claude Code.
 ---
 
 # Supaflow Schedule Management
 
 This skill belongs to Supaflow Code and is supported only in Claude Code with a local shell. Read [the setup gate](../using-supaflow/setup-preamble.md) and [entry rules](../using-supaflow/SKILL.md) first. Use the hosted Supaflow edition in web chat, Desktop chat, or Cowork; do not treat a hosted connection as local CLI authentication.
 
-**This is a reference skill, not a workflow.** For schedule operations, use the `/supaflow-code:create-schedule` command. This skill provides background knowledge about cron schedules and timezone handling.
+For a new schedule, use `/supaflow-code:create-schedule`. For an existing schedule, use the requested inspection, edit, trigger, or history operation below.
 
 Schedules trigger pipelines, tasks, or orchestrations on a cron-based recurring schedule. Each schedule targets exactly one resource and uses a standard 5-field cron expression executed in UTC.
 
@@ -95,18 +95,13 @@ Multiple flags can be combined in a single edit command.
 
 ## Manual Trigger
 
-Trigger an immediate execution of a schedule (runs the associated target now):
+For a requested run that you will monitor, first read `supaflow schedules history <name> --json` and record the existing execution IDs. Trigger the schedule once:
 
 ```bash
 supaflow schedules run <name> --json
 ```
 
-Returns: `{ "id": "<schedule-id>", "name": "...", "status": "triggered" }`. Note: the `id` is the **schedule** ID, not a job ID. To find the resulting job:
-
-- **Pipeline schedules**: `supaflow jobs list --filter pipeline=<target-pipeline-uuid> --json`
-- **Task/orchestration schedules**: `supaflow schedules history <name> --json` (shows execution results directly)
-
-Use `schedules history` as the universal approach -- it works for all target types.
+The returned `id` identifies the schedule. Read history again for that schedule and compare execution IDs and trigger times with the baseline. Follow the matching execution by its ID. If several runs could match, report the ambiguity. Pipeline-wide job lists can include concurrent or older runs. Query job details only if a response explicitly links a job UUID to the resolved execution. Otherwise report the execution status from history.
 
 ## Execution History
 

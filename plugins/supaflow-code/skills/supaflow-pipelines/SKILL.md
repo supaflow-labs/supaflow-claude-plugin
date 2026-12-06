@@ -432,13 +432,7 @@ supaflow pipelines sync production_to_warehouse --json
 
 ## Common Operations
 
-### Create pipeline with selected objects
-
-```bash
-supaflow datasources catalog my_postgres --output objects.json
-# Programmatically edit objects.json to set selected: true/false
-supaflow pipelines create --name "My Pipeline" --source my_postgres --project analytics --objects objects.json --json
-```
+For creation with selected objects, follow `/supaflow-code:create-pipeline` to initialize the configuration and confirm the exact object selection before saving.
 
 ### Trigger sync and monitor
 
@@ -461,9 +455,3 @@ supaflow pipelines schema list <identifier> --json
 ```
 
 Treat `pipelines schema list` as the source of truth for selection. Do NOT assume summary fields from `pipelines create` prove which objects are selected.
-
-### Full resync after schema changes
-
-```bash
-supaflow pipelines sync my_pipeline --full-resync --reset-target --json
-```

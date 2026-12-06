@@ -70,7 +70,7 @@ if [ ${#warnings[@]} -gt 0 ]; then
 
 ## CLI Path Setup Issues (detected this session)
 
-These apply only when the CLI fallback path is active. If the local CLI-backed MCP auth_status tool is available, run the local MCP gate instead. A hosted OAuth connection does not authenticate the local CLI:"
+These apply only to workspace operations through the CLI fallback path. Command syntax can be checked with local --help. If the local CLI-backed MCP auth_status tool is available, run the local MCP gate instead. A hosted OAuth connection does not authenticate the local CLI:"
   for w in "${warnings[@]}"; do
     context="${context}
 ${w}"

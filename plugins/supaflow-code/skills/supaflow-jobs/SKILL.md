@@ -23,7 +23,7 @@ supaflow jobs list --json
 supaflow jobs list --filter status=running --json
 supaflow jobs list --filter status=failed --json
 supaflow jobs list --filter status=completed --json
-supaflow jobs list --filter status=pending --json
+supaflow jobs list --filter status=queued --json
 
 # Filter by pipeline
 supaflow jobs list --filter pipeline=<pipeline-uuid> --json
@@ -99,20 +99,7 @@ public.tasks              completed   completed   completed   3
 
 **`jobs get` JSON field names** -- use EXACTLY these names, do NOT guess alternatives:
 
-```bash
-supaflow jobs get <job-id> --json | python3 -c "
-import sys,json; j=json.load(sys.stdin)
-if 'error' in j: print(j['error']['message']); sys.exit(1)
-dur = j.get('execution_duration_ms', 0)
-print(f\"Status: {j['job_status']} | Duration: {dur}ms | Message: {j.get('status_message','')}\")
-resp = j.get('job_response') or {}
-print(f\"Objects: {resp.get('total_objects',0)} | Rows: {resp.get('total_rows_source',0)} source, {resp.get('total_rows_destination',0)} dest | Failed: {resp.get('total_failed',0)}\")
-for o in j.get('object_details', []):
-    name = o['fully_qualified_source_object_name']
-    rows = (o.get('ingestion_metrics') or {}).get('output_row_count', 0)
-    print(f\"  {name}: ingestion={o['ingestion_status']} staging={o['staging_status']} loading={o['loading_status']} ({rows} rows)\")
-"
-```
+For a terminal job, summarize only fields actually present. Preserve recorded zero values and report missing or null counts and durations as unavailable.
 
 **Field name cheat sheet (do NOT invent alternatives):**
 - Job header: `job_status`, `status_message`, `execution_duration_ms`, `job_type`, `reference_id`, `reference_type`, `job_response`
@@ -135,7 +122,7 @@ View the job response and log output:
 supaflow jobs logs <job-id> --json
 ```
 
-Logs contain detailed information about errors, warnings, and execution progress. Check logs first when diagnosing failures.
+Inspect the returned `message` and `response` for stored error detail. A null response means no response was stored. Full execution logs reside on the agent filesystem.
 
 ## Cancelling a Job
 
@@ -161,11 +148,14 @@ The cancel command itself makes one cancellation RPC call. The status reads abov
 
 | Status | Meaning |
 |--------|---------|
-| `pending` | Job created, waiting for agent pickup |
+| `queued` | Waiting for agent pickup |
+| `picked` | Picked up by an agent |
 | `running` | Currently executing |
 | `completed` | Finished successfully |
 | `completed_with_warning` | Finished but with non-fatal issues |
 | `failed` | Execution failed |
+| `skipped` | Finished without executing the work |
+| `timed_out` | Execution timed out |
 | `cancelled` | Manually or automatically cancelled |
 
 ## Job Types
@@ -178,34 +168,7 @@ The cancel command itself makes one cancellation RPC call. The status reads abov
 
 ## Diagnosing Failures
 
-When a job fails, follow this sequence:
-
-1. **Get job details** to see which object and stage failed:
-   ```bash
-   supaflow jobs get <job-id> --json
-   ```
-
-2. **Check logs** for error messages:
-   ```bash
-   supaflow jobs logs <job-id> --json
-   ```
-
-3. **Common failure causes**:
-   - Connection failures: Datasource credentials changed or network issues
-   - Schema changes: Source schema evolved and destination cannot accommodate
-   - Permission errors: Insufficient privileges on source or destination
-   - Rate limiting: Source API throttled requests
-   - Timeout: Long-running ingestion exceeded time limits
-
-4. **After fixing the root cause**, re-run the pipeline:
-   ```bash
-   supaflow pipelines sync <identifier> --json
-   ```
-
-   For persistent schema issues, use full resync with target reset:
-   ```bash
-   supaflow pipelines sync <identifier> --full-resync --reset-target --json
-   ```
+Follow [Explain job failure](../../commands/explain-job-failure.md) to verify the CLI syntax for a how-to request or inspect the stored error and failed object stages for a live diagnosis.
 
 ## Common Operations
 
@@ -218,7 +181,7 @@ supaflow pipelines sync my_pipeline --json
 
 # Poll with lightweight status
 supaflow jobs status <job-id> --json
-# Repeat until job_status is completed, failed, or cancelled
+# Repeat until job_status reaches a terminal state (including skipped and timed_out)
 
 # Get full details after terminal state
 supaflow jobs get <job-id> --json

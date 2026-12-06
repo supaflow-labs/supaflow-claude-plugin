@@ -11,6 +11,8 @@ Read [the setup gate](setup-preamble.md) before operations, even if a SessionSta
 
 Browser OAuth with PKCE is the default interactive CLI login; API keys remain optional for headless use. Local MCP shares this CLI login, not the hosted connector grant.
 
+For CLI usage questions, verify the requested command with local `--help`. Give the syntax without opening a workspace or performing the operation.
+
 ## Execution surfaces
 
 - Prefer the Code package's local CLI-backed MCP server when connected. Its tools use the CLI's authentication, selected workspace, output contracts, and host-file workflows. Read [local MCP workflows](mcp-workflows.md) and [the safe executor](mcp-safe-executor.md).

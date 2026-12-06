@@ -86,7 +86,7 @@ for poll_i in $(seq 1 60); do
   job_status=$(echo "$poll_result" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('job_status','unknown'))" 2>/dev/null || echo "error")
   poll_msg=$(echo "$poll_result" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('status_message',''))" 2>/dev/null || echo "")
   echo "[$poll_i] job_status=$job_status message=$poll_msg"
-  if [ "$job_status" = "completed" ] || [ "$job_status" = "completed_with_warning" ] || [ "$job_status" = "failed" ] || [ "$job_status" = "cancelled" ] || [ "$job_status" = "timed_out" ]; then
+  if [ "$job_status" = "completed" ] || [ "$job_status" = "completed_with_warning" ] || [ "$job_status" = "failed" ] || [ "$job_status" = "cancelled" ] || [ "$job_status" = "timed_out" ] || [ "$job_status" = "skipped" ]; then
     break
   fi
   sleep 30
@@ -110,22 +110,10 @@ NEVER use: `phase`, `duration`, `completed_at`, `progress`
 **HARD GATE: When polling reaches a terminal state, you MUST run `jobs get` before responding to the user.** Do not end on `jobs status` alone. `jobs status` is only for polling -- it does not contain per-object details or row counts.
 
 ```bash
-supaflow jobs get <JOB_ID> --json | python3 -c "
-import sys,json; d=json.load(sys.stdin)
-if 'error' in d: print(d['error']['message']); sys.exit(1)
-dur = d.get('execution_duration_ms', 0)
-resp = d.get('job_response') or {}
-print(f\"Status: {d['job_status']} | Duration: {dur/1000:.1f}s\")
-print(f\"Objects: {resp.get('total_objects', '?')} | Rows: {resp.get('total_rows_source', '?')} source, {resp.get('total_rows_destination', '?')} dest | Failed: {resp.get('total_failed', 0)} | Skipped: {resp.get('total_skipped', 0)}\")
-print()
-for o in d.get('object_details', []):
-    name = o['fully_qualified_source_object_name']
-    rows = (o.get('ingestion_metrics') or {}).get('output_row_count', 0)
-    print(f\"  {name}: ingestion={o['ingestion_status']} staging={o['staging_status']} loading={o['loading_status']} ({rows} rows)\")
-"
+supaflow jobs get <JOB_ID> --json
 ```
 
-**Required final summary format** -- present ALL of these to the user:
+Summarize the following fields when present. Preserve zero values and identify missing metrics as unavailable.
 - Final job status
 - Duration
 - Total objects
@@ -150,7 +138,7 @@ For each entry in `object_details`:
 
 If `job_status` is `failed`:
 - Show the error from `status_message` and `job_response`
-- Suggest: "Use `/supaflow-code:explain-job-failure <job-id>` for detailed diagnosis including logs."
+- Suggest: "Use `/supaflow-code:explain-job-failure <job-id>` for diagnosis using the stored response and object details."
 - Do NOT blindly retry.
 
 ## Full Resync Option
