@@ -79,6 +79,9 @@ F="$COMMANDS/explain-job-failure.md"
 assert_file_contains "$F" "jobs get" "explain-job-failure: contains 'jobs get'"
 assert_file_contains "$F" "jobs logs" "explain-job-failure: contains 'jobs logs'"
 assert_file_contains "$F" "blindly retry" "explain-job-failure: contains language about not blindly retrying"
+assert_file_contains "$F" "jobs logs --help" "explain-job-failure: verifies syntax with local help"
+assert_file_contains "$F" "response can be null" "explain-job-failure: handles absent stored response"
+assert_file_not_contains "$F" "/tmp/\|--reset-target" "explain-job-failure: avoids log files and target reset"
 echo ""
 
 # --- edit-pipeline.md ---

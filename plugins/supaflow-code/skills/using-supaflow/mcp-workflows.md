@@ -58,7 +58,7 @@ Use for: "check job", "latest sync", "is the pipeline done", "what happened to j
 5. If the status is terminal and the user asked for details or results, call `mcp__supaflow__jobs_get`. Parse only `execution_duration_ms`, `ended_at`, `job_response`, and `object_details`.
 6. Report only fields that exist in the returned JSON. Do not invent `duration`, `completed_at`, `objects`, `rows_read`, `progress`, or `eta`.
 
-Terminal statuses: `completed`, `completed_with_warning`, `failed`, `cancelled`, `timed_out`.
+Terminal statuses: `completed`, `completed_with_warning`, `failed`, `cancelled`, `timed_out`, `skipped`.
 
 ## Cancel job
 
@@ -82,11 +82,13 @@ The cancellation tool itself invokes one atomic RPC. The surrounding status read
 
 Use for: "why did this job fail", "diagnose job X", "explain the failed sync".
 
+Interpret supplied job results directly when the user asks what they mean. For a live lookup:
+
 1. Run the setup gate. Continue only after `mcp__supaflow__auth_status` passes.
 2. Call `mcp__supaflow__jobs_get` for the job id.
 3. Identify failed objects using only `object_details[].ingestion_status`, `object_details[].staging_status`, `object_details[].loading_status`, and `fully_qualified_source_object_name`.
 4. Call `mcp__supaflow__jobs_logs` for the same job id.
-5. Extract the relevant error lines from the returned log text. Do not paste the full log.
+5. Read the stored `message` and `response` fields. If both are empty, use the job record’s `status_message` when present. Include only relevant redacted detail. Do not paste the full log.
 6. Report: what failed, which stage failed, the exact root-cause line if present, and the recommended next action.
 
 Do not offer to retry until the root cause has been identified and communicated. If the root cause is unclear, say so and recommend the narrowest diagnostic action.

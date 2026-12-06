@@ -8,6 +8,8 @@ argument-hint: [job-id or pipeline-name]
 
 Check the status of a specific job by ID, or look up the latest job for a named pipeline.
 
+For a CLI usage question, use local `--help` and return the syntax. The steps below apply to a live job lookup.
+
 ## Setup Check
 
 **Run the setup gate first** (`skills/using-supaflow/setup-preamble.md`, injected at session start) -- it is BLOCKING and owns all setup policy. This command preapproves `Bash(supaflow *)`, but does not authorize installing the CLI; if any prerequisite is unmet, STOP and surface the exact fix, and do NOT proceed.
@@ -67,18 +69,7 @@ print(jobs[0]['id'])
 Run `jobs status` with the resolved job ID. This command returns a lightweight payload (~100 bytes) suitable for polling.
 
 ```bash
-supaflow jobs status <JOB_ID> --json | python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-if 'error' in d: print('ERROR: ' + d['error']['message']); sys.exit(1)
-status = d['job_status']
-msg = d.get('status_message') or ''
-resp = d.get('job_response')
-if resp:
-    print(f\"Status: {status} | Objects: {resp.get('total_objects', 0)} | Rows: {resp.get('total_rows_source', 0)} src, {resp.get('total_rows_destination', 0)} dst | Failed: {resp.get('total_failed', 0)}\")
-else:
-    print(f\"Status: {status} | {msg}\")
-"
+supaflow jobs status <JOB_ID> --json
 ```
 
 **Parser contract for `jobs status`:** The command returns ONLY these 4 fields:
@@ -92,22 +83,10 @@ NEVER reference these fields from `jobs status` output -- they do not exist:
 
 ## Detailed View (Terminal States Only)
 
-Only run `jobs get` after the job has reached a terminal state: `completed`, `completed_with_warning`, `failed`, or `cancelled`. Do NOT call `jobs get` while the job is still `pending` or `running`.
+Use `jobs get` for terminal states, including `completed`, `completed_with_warning`, `failed`, `cancelled`, `skipped`, and `timed_out`. Continue polling active jobs with `jobs status`.
 
 ```bash
-supaflow jobs get <JOB_ID> --json | python3 -c "
-import sys, json
-j = json.load(sys.stdin)
-if 'error' in j: print('ERROR: ' + j['error']['message']); sys.exit(1)
-dur = j.get('execution_duration_ms', 0)
-print(f\"Status: {j['job_status']} | Duration: {dur}ms | Message: {j.get('status_message', '')}\")
-resp = j.get('job_response') or {}
-print(f\"Objects: {resp.get('total_objects', 0)} | Rows: {resp.get('total_rows_source', 0)} source, {resp.get('total_rows_destination', 0)} dest | Failed: {resp.get('total_failed', 0)}\")
-for o in j.get('object_details', []):
-    name = o['fully_qualified_source_object_name']
-    rows = (o.get('ingestion_metrics') or {}).get('output_row_count', 0)
-    print(f\"  {name}: ingestion={o['ingestion_status']} staging={o['staging_status']} loading={o['loading_status']} ({rows} rows)\")
-"
+supaflow jobs get <JOB_ID> --json
 ```
 
 **Parser contract for `jobs get`:** Use ONLY these fields:
@@ -132,7 +111,10 @@ NEVER reference these fields from `jobs get` output -- they do not exist:
 Present the result based on fields actually returned. Do NOT invent or assume field names. If `job_response` is absent, report the status and message only. If `object_details` is absent or empty, do not mention per-object breakdown.
 
 Job statuses and their meanings:
-- `pending` -- waiting for agent pickup
+- `queued` -- waiting for agent pickup
+- `picked` -- picked up by an agent
+- `skipped` -- finished without executing the work
+- `timed_out` -- execution timed out
 - `running` -- currently executing
 - `completed` -- finished successfully
 - `completed_with_warning` -- finished with non-fatal issues

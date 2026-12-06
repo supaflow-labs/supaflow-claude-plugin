@@ -10,6 +10,8 @@ Choose the local CLI-backed stdio MCP path when that server is available; otherw
 
 Names such as `mcp__supaflow__auth_status` are shorthand. Resolve the actual tool names exposed by the local server, including any plugin prefix. Its local tools expose the CLI selected-workspace contract and local capabilities such as `workspaces_select` or `pipelines_init` file output. Never apply this contract to the hosted URL server.
 
+For a CLI syntax or how-to question in Claude Code, use the installed command’s `--help` and root `supaflow --help` for global options. Return the command for the user to run. Authentication and workspace checks below apply when accessing workspace data. If local help is unavailable, identify which syntax you could not verify.
+
 ## Enable access before local login
 
 An organization administrator or personal-account owner must select the intended account in [Supaflow Settings > API Keys](https://app.supa-flow.io/settings/api-keys), open **Permissions**, check **Enable API access** and **Supaflow CLI** under **OAuth applications**, then click **Save changes**, review, and **Save access settings**. Access is off by default; administrator status alone does not enable it. API keys are not required for browser OAuth.
