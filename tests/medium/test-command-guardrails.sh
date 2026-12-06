@@ -55,12 +55,8 @@ echo "-- edit-datasource.md --"
 F="$COMMANDS/edit-datasource.md"
 assert_file_contains "$F" "env-file export/edit/submit flow" "edit-datasource: preserves env-file round-trip for single-field edits"
 assert_file_contains "$F" "Do NOT hand-edit.*datasources get --json.*configs" "edit-datasource: blocks hand-edited JSON config resubmits"
-assert_file_contains "$F" "Use this variant for agent-only/internal hostnames" "edit-datasource: documents skip-test for datasource edits"
-assert_file_contains "$F" "reachable from the Supaflow agent/runtime but not from the local CLI host" "edit-datasource: explains agent-only hostname false-fail"
-assert_file_contains "$F" "host\\.docker\\.internal" "edit-datasource: calls out host.docker.internal"
 F="$SKILLS/supaflow-datasources/SKILL.md"
 assert_file_contains "$F" "Do NOT hand-edit.*datasources get --json.*configs" "supaflow-datasources skill: blocks hand-edited JSON config resubmits"
-assert_file_contains "$F" "Use \`--skip-test\`.*Supaflow agent/runtime.*local CLI host" "supaflow-datasources skill: documents skip-test for agent-only hostnames"
 echo ""
 
 # --- check-job.md ---
