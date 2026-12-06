@@ -148,7 +148,7 @@ Three consequences worth internalizing, because agents routinely get this wrong:
    It is not pre-encrypted client-side. This is identical to how the web form submits, and it is
    not a leak -- but do not "fix" it by assuming the value is already an envelope.
 
-The `datasources create` command auto-encrypts plaintext secrets and tests the connection before saving:
+The `datasources create` command auto-encrypts plaintext secrets, saves a draft, and queues a connection test on the Supaflow agent. If the test fails, retry the saved datasource using its ID.
 
 ```bash
 supaflow datasources create --role <ROLE> --from <filename>.env --json
@@ -270,9 +270,6 @@ Update credentials or configuration from a new env file:
 ```bash
 # Edit with connection test (default)
 supaflow datasources edit <identifier> --from <file>.env --json
-
-# Edit without testing
-supaflow datasources edit <identifier> --from <file>.env --skip-test --json
 ```
 
 **Important:** The edit command replaces the **entire** configs object, not individual fields. To safely edit, export the current config as an env file first:
@@ -290,7 +287,7 @@ The `--output` flag on `datasources get` produces a complete env file with all p
 
 Even for a single-field edit such as `host`, use the env-file export/edit/submit flow. Do NOT hand-edit the `datasources get --json` `configs` object and try to submit it; JSON encrypted envelopes are for inspection/pass-through context, not a supported `--from` input format.
 
-Use `--skip-test` when the updated connection is intentionally reachable from the Supaflow agent/runtime but not from the local CLI host, such as `host.docker.internal`, a container-only hostname, or a private/VPC hostname. The default edit test runs from the CLI host and can false-fail before saving; in that case the next agent-run sync or reachable-environment datasource test validates the connection.
+The Supaflow agent tests the proposed settings before the CLI saves the edit. Disabled datasources save without testing and stay disabled.
 
 ## Schema Refresh
 
