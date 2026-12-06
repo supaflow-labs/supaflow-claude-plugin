@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -146,7 +147,7 @@ for (const entry of marketplace.plugins) {
       assert(width >= 512 && width <= 2048);
       assert(icon.length < 2 * 1024 * 1024);
     });
-    check('hosted: no local runtime, scripts, hooks, or agent skill', () => {
+    check('hosted: no local runtime, scripts, hooks, or Code-only agent skill', () => {
       for (const component of ['hooks', 'bin', 'scripts', 'skills/supaflow-agents']) {
         assert(!fs.existsSync(path.join(root, component)), `local component: ${component}`);
       }
@@ -156,7 +157,25 @@ for (const entry of marketplace.plugins) {
           `unexpected executable/asset: ${file}`);
       }
     });
+    for (const [skill, pin] of [['build-supaflow-connector', 'connector'], ['manage-supaflow-agent', 'agent']]) {
+      check(`hosted: ${skill} matches its upstream digest`, () => {
+        const bytes = fs.readFileSync(path.join(root, 'skills', skill, 'SKILL.md'));
+        const expected = text(path.join(repo, 'tests/fast', `${pin}-skill.sha256`)).trim();
+        assert.equal(createHash('sha256').update(bytes).digest('hex'), expected);
+      });
+    }
+    const localSkills = ['build-supaflow-connector', 'manage-supaflow-agent']
+      .map((name) => path.join(root, 'skills', name, 'SKILL.md'));
+    check('hosted: optional CLI skills contain only instructions and check host access', () => {
+      for (const file of localSkills) {
+        assert.deepEqual(walk(path.dirname(file)), [file]);
+        assert.doesNotMatch(frontmatter(file), /^allowed-tools:/m);
+        assert.match(text(file), /intended (?:machine|host)/);
+        assert.match(text(file), /supaflow (?:connectors|agent) --help/);
+      }
+    });
     for (const file of files.filter((f) => /\/(?:skills|commands)\//.test(f) && f.endsWith('.md'))) {
+      if (localSkills.includes(file)) continue;
       check(`hosted: no CLI leakage in ${path.relative(root, file)}`, () => {
         assert(!/(?:Bash\(|```(?:bash|shell|sh)\b|^allowed-tools:|supaflow (?:auth login|mcp|agent (?:start|stop|upgrade|remove))|npm install|claude_desktop_config)/m.test(text(file)));
       });

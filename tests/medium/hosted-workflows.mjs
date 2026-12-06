@@ -38,6 +38,12 @@ contains('reconnect invalidates previous identity/workspace assumptions', entry,
 contains('no hosted selected-workspace mutation', entry, /no hosted `workspaces_select` operation/);
 contains('host approvals are not packaged grants', entry, /Do not change the host's tool permissions/);
 contains('local agent lifecycle stays outside hosted', entry, /hosted server cannot install, start, stop, upgrade/);
+for (const skill of ['manage-supaflow-agent', 'build-supaflow-connector']) {
+  check(`local requests route to bundled ${skill}`, () => {
+    assert.ok(entry.includes(`(../${skill}/SKILL.md)`));
+    assert.ok(fs.existsSync(path.join(root, 'skills', skill, 'SKILL.md')));
+  });
+}
 contains('normal sync can be authorized by the direct request', entry, /clear request to run one normal sync authorizes that run/);
 contains('mutation retries reconcile first', safe, /Never blindly repeat create, edit, sync/);
 contains('read retries require an explicit retryable error', entry, /only when `retryable: true`/);

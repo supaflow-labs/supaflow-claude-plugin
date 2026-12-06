@@ -2,7 +2,7 @@
 
 Build and run data pipelines directly in Claude. Move data across SaaS apps, databases, data warehouses, and data lakes. Transform data using dbt Core™ models and sync data to your business apps with reverse ETL. Orchestrate pipelines, manage schedules, and troubleshoot issues—all through conversation.
 
-This is the hosted-MCP-only marketplace edition. It works in Claude web, Desktop chat, Cowork, and Claude Code without installing a local executable or configuring local files.
+Hosted workflows use OAuth and the Supaflow MCP service. Hosted access works in Claude web, Desktop chat, Cowork, and Claude Code without installing a local executable or configuring local files.
 
 ## Enable hosted access before connecting
 
@@ -36,7 +36,7 @@ Names are examples, not preconfigured resources. Resolve them from the connected
 
 The `using-supaflow` skill resolves the connection and workspace and routes to datasource, pipeline, job, or schedule skills. Commands expose the same hosted workflows. In chat they can load as skills; where slash commands are supported, use names such as `/supaflow:sync-pipeline` or `/supaflow:create-pipeline`.
 
-A normal sync preserves selected objects and configuration and uses `full_resync: false` and `reset_target: false`. New resources require review of the actual configuration and object scope. Deletion, job cancellation, catalog reset, full resync, and target reset require explicit confirmation. The hosted server cannot manage the local lifecycle of a private agent; use **Supaflow Code** in Claude Code or the dashboard's agent setup workflow for that.
+A normal sync preserves selected objects and configuration and uses `full_resync: false` and `reset_target: false`. New resources require review of the actual configuration and object scope. Deletion, job cancellation, catalog reset, full resync, and target reset require explicit confirmation. For Python source development, use the [connector skill](skills/build-supaflow-connector/SKILL.md) in a session with shell access to the intended host and its Supaflow CLI. To deploy the wheel, use the [agent skill](skills/manage-supaflow-agent/SKILL.md) on the Docker host. Each skill checks the session capabilities first. Hosted workflows remain available independently.
 
 ## Permissions and data
 
