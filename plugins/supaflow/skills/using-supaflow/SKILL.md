@@ -48,3 +48,10 @@ For "build a pipeline," discover existing datasources and pipelines first. Do no
 - Do not change the host's tool permissions or attempt to preapprove tools on the user's behalf. `Always allow` is a user or administrator setting, not a packaged permission default.
 - Do not create a second sync after an ambiguous response. Reconcile current jobs first. Read-only dependency errors may be retried only when `retryable: true` is returned; honor `retry_after_ms`, keep attempts bounded, and stop on authorization, validation, or not-found errors.
 - The hosted server cannot install, start, stop, upgrade, inspect local logs for, or remove private agents. Use the bundled agent skill for these requests. If the intended host shell, CLI or Docker is unavailable, give the user the relevant host commands.
+
+## Author and test a dbt model
+
+Find the transformation project with `dbt_projects_list` and `dbt_projects_get`. Inspect the current revision and project tree with `dbt_files_list`, then read upstream SQL and existing schema YAML with `dbt_files_get`. Use a scratch project or an existing personal feature branch. Save the model SQL and its schema tests separately with `dbt_files_save`. Supply the expected revision on each save and use the returned revision for the next file. On a conflict, reread the file and reconcile the change.
+
+Use `dbt_execute` with the model selector to compile, run, and test in order. Wait for each job using `jobs_status`. On failure, inspect that job before submitting another command. Read `dbt_run_results` using the specific job ID. Report the status and failures of each requested test node. Missing artifacts and zero matching tests leave validation incomplete.
+Pass the resolved workspace ID on every workspace-scoped call.

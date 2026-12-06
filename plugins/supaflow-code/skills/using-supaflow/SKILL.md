@@ -105,3 +105,10 @@ These skills contain background knowledge. Use them when you need connector deta
 - `supaflow-jobs` -- look up job status, metrics, or logs, and safely cancel an active job
 - `supaflow-schedules` -- cron schedules and timezone handling
 - `supaflow-agents` -- local Docker agent lifecycle (start/enroll, safe upgrade on CLI 0.5.0+, resume, approval rules, re-enrollment)
+
+## Author and test a dbt model
+
+Find the transformation project with `dbt_projects_list` and `dbt_projects_get`. Inspect the current revision and project tree with `dbt_files_list`, then read upstream SQL and existing schema YAML with `dbt_files_get`. Use a scratch project or an existing personal feature branch. Save the model SQL and its schema tests separately with `dbt_files_save`. Supply the expected revision on each save and use the returned revision for the next file. On a conflict, reread the file and reconcile the change.
+
+Use `dbt_execute` with the model selector to compile, run, and test in order. Wait for each job using `jobs_status`. On failure, inspect that job before submitting another command. Read `dbt_run_results` using the specific job ID. Report the status and failures of each requested test node. Missing artifacts and zero matching tests leave validation incomplete.
+In the CLI, use `supaflow dbt --help` for the matching commands.
