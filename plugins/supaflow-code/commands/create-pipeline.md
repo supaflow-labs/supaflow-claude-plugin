@@ -6,6 +6,8 @@ argument-hint: "[source-datasource] [destination-datasource]"
 
 # Create a Supaflow Pipeline
 
+Only reuse projects whose `type` is `pipeline` and whose destination matches. If creation reports a schema conflict, show the existing connector type and schema, then request explicit approval for sharing before retrying with `--confirm-schema-reuse`.
+
 ## Step 1: Setup Check
 
 **Run the setup gate first** (`skills/using-supaflow/setup-preamble.md`, injected at session start) -- it is BLOCKING and owns all setup policy. This command does not preapprove `npm` and does not authorize installing the CLI; if any prerequisite is unmet, STOP and surface the exact fix, and do NOT proceed.
@@ -49,13 +51,14 @@ supaflow projects list --json | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 if 'error' in d: print(d['error']['message']); sys.exit(1)
 for p in d['data']:
+    if p['type'] != 'pipeline': continue
     print(f\"{p['name']} | warehouse_id={p.get('warehouse_datasource_id','?')} | dest={p.get('warehouse_name','?')} ({p.get('warehouse_connector_name','?')}) | pipelines={p.get('pipeline_count',0)} | api_name={p['api_name']}\")
 "
 ```
 
 Compare each project's `warehouse_datasource_id` against the destination datasource's `id` from Step 2.
 
-- If a project exists for that destination `id`: use it (capture `api_name`).
+- If a pipeline project exists for that destination `id`: use it (capture `api_name`).
 - If no project exists: create one.
 
 ```bash

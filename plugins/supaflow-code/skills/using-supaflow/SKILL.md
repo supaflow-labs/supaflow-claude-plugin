@@ -1,6 +1,6 @@
 ---
 name: using-supaflow
-description: Operate Supaflow in Claude Code with the local CLI and its CLI-backed MCP server. Use for local private-agent lifecycle, datasource/pipeline setup, sync monitoring, schedules, or local diagnostics.
+description: Operate Supaflow in Claude Code with the local CLI and its CLI-backed MCP server. Use for local private-agent lifecycle, datasource/pipeline setup, sync monitoring, schedules, or local diagnostics, including dbt model development and Git workflows.
 ---
 
 # Supaflow Code
@@ -26,7 +26,7 @@ For CLI usage questions, verify the requested command with local `--help`. Give 
 2. Run the setup gate before datasource, pipeline, job, schedule, or local-agent actions. Prefer local MCP when it exists and use CLI commands when that local surface is absent.
 3. Obtain explicit approval of the final actual config and object scope before creating datasources, pipelines, or schedules. Partial edits and tool approval prompts do not approve an unrelated operation.
 4. Never paste credential material: passwords, tokens, API keys, encrypted datasource configs, env-file contents, and private keys must not enter chat. The user authenticates in their own terminal; use approved secret channels for files.
-5. Dependency installs, local-agent lifecycle changes, deletion, cancellation, full resync, and target reset require explicit confirmation. Never auto-install Node or silently upgrade the CLI. MCP approval prompts are not a substitute for workflow confirmation.
+5. Dependency installs, local-agent lifecycle changes, deletion, `dbt_git_discard`, cancellation, full resync, and target reset require explicit confirmation. Never auto-install Node or silently upgrade the CLI. MCP approval prompts are not a substitute for workflow confirmation.
 6. Always run the init-equivalent before pipeline creation. For local MCP, prefer `pipelines_prepare_create` then `pipelines_create_from_plan`; for CLI, use `pipelines init`. Present the actual config. The MCP wrapper still passes the prepared object file internally for all-object selection.
 7. Object scope is a required decision: all objects or a specified include list. Never default to all or interpret an include list as exclusions.
 8. Parse actual local MCP/CLI results; do not copy hosted response contracts into this edition. Never invent missing fields, progress, ETA, or row counts.
@@ -43,6 +43,8 @@ When using the CLI path, invoke the namespaced command for the requested workflo
 
 | Request | Command or skill |
 | --- | --- |
+| Author or test dbt models, manage branches or publish changes | See “Author and test a dbt model” below |
+| Build a standalone Python SDK source | [build-supaflow-connector](../build-supaflow-connector/SKILL.md) |
 | Create or edit a datasource | `/supaflow-code:create-datasource`, `/supaflow-code:edit-datasource` |
 | Create, edit, or delete a pipeline | `/supaflow-code:create-pipeline`, `/supaflow-code:edit-pipeline`, `/supaflow-code:delete-pipeline` |
 | Check or diagnose a job | `/supaflow-code:check-job`, `/supaflow-code:explain-job-failure` |
@@ -112,8 +114,12 @@ Find the transformation project with `dbt_projects_list` and `dbt_projects_get`.
 
 Use `dbt_execute` with the model selector to compile, run, and test in order. Wait for each job using `jobs_status`. On failure, inspect that job before submitting another command. Read `dbt_run_results` using the specific job ID. Report the status and failures of each requested test node. Missing artifacts and zero matching tests leave validation incomplete.
 
-Use `dbt_projects_import` to provision from Git and wait for the import job and source revision 1. For Git-bound projects, inspect `dbt_git_status` and create or switch to a personal branch before saving files. Use the current status token and reviewed file hashes for commit or discard. Pull and push use the selected linked account.
+Use `dbt_projects_import` to provision from Git and wait for the import job and source revision 1. For Git-bound projects, inspect `dbt_git_status` and create or switch to a personal branch before saving files. For a scratch project use `projects_create` with `type: "transformation"` and the selected destination. While the project is provisioning, poll the returned `init_job_id` with `jobs_status` until successful before listing or editing files. Inspect a failed initialization before continuing. For Git, inspect `dbt_git_status`, create the personal branch with `dbt_git_branch` and its current status token, then wait for the returned job to succeed before editing. To switch an existing branch, pass its name, `expected_revision` from the current `branch.workspace_revision`, and `binding_sha256` from `repository.binding_sha256`. Read `revision` from `dbt_files_list` after the branch is ready for the first save, then chain the revision returned by each save.
+
+For commit or discard, review the diff and select only the intended paths from fresh status. For each path map `M` or `U` to `kind: "upsert"` and `D` to `kind: "delete"`. Copy `workingBlobSha256` and `headBlobSha256` to `expected_working_blob_sha256` and `expected_head_blob_sha256`, preserving nulls. Pass these changes and `statusToken` as `status_token`. Before `dbt_git_discard`, show the branch and selected paths, explain that their working changes will be lost, and obtain explicit confirmation. Read the linked account from `dbt_git_status` at `credentialGate.selectedCredentialId`. When its state is `selection_required`, ask which compatible account to use and pass its ID from `credentialGate.compatibleAccounts[].id`. For `dbt_git_commit` include the message and linked `credential_id`. Wait for the job and refresh status. Push only when the user authorizes the branch and remote, using `dbt_git_push` with the linked account and fresh token. Reinspect status and diffs after a conflict.
 
 For full-project validation, omit selectors. Run parse, list, compile, seed, run, test, snapshot, build, docs_generate and source_freshness serially. Use `dbt_preview` with the saved model path and read its job results. Use `dbt_runs_list` to find a docs publication, `dbt_lineage` for its graph, and `dbt_docs_get` or `dbt_docs_save` for model and column documentation. `dbt_catalog` reads warehouse metadata for the project's datasource.
 
 In the CLI, use `supaflow dbt --help` for the matching commands.
+
+For a requested build and deployment, first follow the [Python connector skill](../build-supaflow-connector/SKILL.md), then pass its verified artifact directory to the [private agent deployment skill](../manage-supaflow-agent/SKILL.md). It checks the intended host, Docker container and minimum platform version before running `supaflow connectors dev deploy`.

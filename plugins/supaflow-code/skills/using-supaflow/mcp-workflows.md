@@ -92,3 +92,5 @@ Interpret supplied job results directly when the user asks what they mean. For a
 6. Report: what failed, which stage failed, the exact root-cause line if present, and the recommended next action.
 
 Do not offer to retry until the root cause has been identified and communicated. If the root cause is unclear, say so and recommend the narrowest diagnostic action.
+
+For pipeline creation, match destination and project type (`pipeline`). If the service reports a schema reuse conflict, show the conflicting connector and schema, then obtain explicit approval before setting `confirm_schema_reuse`.

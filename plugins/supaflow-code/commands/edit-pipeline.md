@@ -125,7 +125,7 @@ Submit after confirmation:
 supaflow pipelines edit <pipeline-api-name> --config /tmp/pipeline-edit-config.json --json | python3 -c "
 import sys,json; d=json.load(sys.stdin)
 if 'error' in d: print('ERROR: ' + d['error']['message']); sys.exit(1)
-print(f\"Updated: {d['name']} | state={d['state']}\")
+print(f\"Updated: {d['name']} | changed fields={d['updated']}\")
 "
 ```
 

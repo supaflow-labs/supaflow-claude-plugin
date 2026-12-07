@@ -18,7 +18,7 @@ Follow [the connection/workspace gate](../using-supaflow/SKILL.md), [safety rule
 
 ## Create a pipeline
 
-1. Discover existing `datasources_list` and `projects_list` results. Resolve the source and destination by their actual IDs and active states; match an existing project's `destinationDatasourceId` to the destination ID. Create a project only after reviewing its destination/name and obtaining explicit approval; then reread it.
+1. Discover existing `datasources_list` and `projects_list` results. Resolve the source and destination by their actual IDs and active states; verify the project is a pipeline project and match its `destinationDatasourceId` to the destination ID. Create a project only after reviewing its destination/name and obtaining explicit approval; then reread it.
 2. Traverse `pipelines_list` before preparing a new pipeline. Detect duplicates using `sourceDatasourceId` and `destinationDatasourceId`. If one exists, show it and its selected objects; ask whether to use/edit it or intentionally create a separate pipeline. Never silently rename or duplicate after a constraint error.
 3. Resolve the pipeline name and ensure the source catalog has been discovered. Read it with `datasources_catalog(refresh: false)`; any refresh requires separate authorization and job monitoring.
 4. Call `pipelines_prepare_create(source, project)`. The result is a short-lived signed plan, not a file on the user's machine. Present the actual `config`, `object_count_total`, `objects_preview`, and `object_preview_truncated` values.
@@ -43,3 +43,5 @@ Follow [the connection/workspace gate](../using-supaflow/SKILL.md), [safety rule
 5. A failed terminal job is a completed monitoring task, not a successful sync. Report the actual root-cause message; do not retry until the cause and the user's next action are clear.
 
 For `full_resync: true` or `reset_target: true`, explain cursor reset and target-table destruction, confirm the exact pipeline/scope immediately before the call, and require full resync for target reset. Never turn these flags on as an automatic failure-recovery step.
+
+If the service reports destination schema reuse, show the schema and conflicting connector type. Set `confirm_schema_reuse` only after the user approves sharing that schema.

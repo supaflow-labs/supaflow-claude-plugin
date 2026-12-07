@@ -11,10 +11,10 @@ A private agent runs the user's pipelines inside their own network; only encrypt
 
 ## Availability gate (run FIRST, per execution surface)
 
-The plugin requires CLI 0.8.0+ for all agent lifecycle operations. The agent-upgrade flow must still be checked by capability so a stale MCP server cannot be mistaken for the current one. The check depends on the active Supaflow surface (see the setup gate):
+The plugin requires CLI 0.10.0+ for all agent lifecycle operations. The agent-upgrade flow must still be checked by capability so a stale MCP server cannot be mistaken for the current one. The check depends on the active Supaflow surface (see the setup gate):
 
 - **MCP path active** (`mcp__supaflow__*` tools present): require the exact tool for the requested operation. In particular, do not attempt an upgrade unless `mcp__supaflow__agent_upgrade` is present. An already-running MCP server can predate newly installed agent tools. If the required tool is absent: tell the user to upgrade the host CLI (`npm install -g @getsupaflow/cli`) and restart the MCP client/session so the server reloads, then STOP.
-- **Terminal CLI path** (no MCP tools): the setup gate establishes CLI 0.8.0+. Before an upgrade, also run `supaflow agent upgrade --help`; if the capability check fails, tell the user to upgrade the CLI and STOP.
+- **Terminal CLI path** (no MCP tools): the setup gate establishes CLI 0.10.0+. Before an upgrade, also run `supaflow agent upgrade --help`; if the capability check fails, tell the user to upgrade the CLI and STOP.
 
 Never improvise raw docker commands as a fallback on either surface; the deployment wizard on Settings > Agents is the supported alternative.
 
@@ -59,3 +59,5 @@ Useful flags: `--name <container>`, `--image <ref>`, `--api-url <url>`, `--no-pu
 ## JSON mode
 
 Nothing prompts under `--json`: `start` leaves the agent pending unless `--approve` was passed, and `remove` requires `--yes`.
+
+For a requested build and deployment, first follow the [Python connector skill](../build-supaflow-connector/SKILL.md), then pass its verified artifact directory to the [private agent deployment skill](../manage-supaflow-agent/SKILL.md). It checks the intended host, Docker container and minimum platform version before running `supaflow connectors dev deploy`.

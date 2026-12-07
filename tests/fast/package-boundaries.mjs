@@ -69,6 +69,12 @@ for (const entry of marketplace.plugins) {
     assert(major > 0 || minor >= 3, 'the split must advance the previous 0.2.x version');
     assert.equal(manifest.author.name, 'Supaflow, LLC');
     assert(manifest.description.length > 40);
+    const workflow = text(path.join(root, 'skills/using-supaflow/SKILL.md'));
+    assert.match(workflow, /Before `dbt_git_discard`[^.]*explicit confirmation/);
+    assert.match(workflow, /expected_working_blob_sha256/);
+    assert.match(workflow, /poll the returned `init_job_id`.*before listing or editing files/);
+    assert.match(workflow, /credentialGate\.selectedCredentialId/);
+    assert.match(workflow, /credentialGate\.compatibleAccounts\[\]\.id/);
     assert.equal(manifest.author.email, 'support@supa-flow.io');
     assert.equal(manifest.homepage, entry.name === 'supaflow'
       ? 'https://www.supa-flow.io/agentic-data-pipelines/claude-plugin'
@@ -190,6 +196,11 @@ for (const entry of marketplace.plugins) {
         'bash ${CLAUDE_PLUGIN_ROOT}/hooks/check-setup.sh');
       assert(fs.existsSync(path.join(root, 'hooks/check-setup.sh')));
       assert(fs.existsSync(path.join(root, 'skills/supaflow-agents/SKILL.md')));
+      for (const name of ['build-supaflow-connector', 'manage-supaflow-agent']) {
+        const skill = path.join('skills', name, 'SKILL.md');
+        assert.deepEqual(fs.readFileSync(path.join(root, skill)), fs.readFileSync(path.join(repo, 'plugins/supaflow', skill)));
+      }
+      assert.match(text(path.join(root, 'skills/supaflow-agents/SKILL.md')), /\.\.\/manage-supaflow-agent\/SKILL\.md/);
       assert.match(text(path.join(root, 'skills/using-supaflow/setup-preamble.md')),
         /supported only in Claude Code with a local shell/);
     });
