@@ -129,7 +129,8 @@ Disabled schedules do not trigger. Re-enabling resumes the cron schedule.
 ## Deletion
 
 ```bash
-supaflow schedules delete <name> --json
+# Confirm the exact schedule and that future scheduled runs will stop.
+supaflow schedules delete <name> --yes --json
 ```
 
 ## Identifier Resolution

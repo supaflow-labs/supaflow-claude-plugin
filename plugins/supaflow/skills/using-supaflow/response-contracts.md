@@ -42,3 +42,9 @@ Do not invent saved pipeline configuration, refresh mode, progress, ETA, row tot
 For terminal metrics, use only returned `object_details` and `job.response` values. A missing or null row count is unavailable, not zero. A recorded duration of zero is valid; do not replace it with a guessed elapsed time.
 
 A schedule trigger acknowledgement is not a job record. Schedule IDs and execution IDs are distinct from job IDs; never substitute them in job tools. Compare schedule history with a pre-trigger baseline and monitor the resolved execution by its actual ID. Use job polling only when a response explicitly supplies an associated job ID. If correlation is unavailable or ambiguous, report the monitoring limitation without guessing or retriggering.
+
+## dbt authoring
+
+Read `revision` from `dbt_files_list` and `dbt_files_save`. Git status returns `statusToken`, `changedFiles`, `branch.workspace_revision`, and `repository.binding_sha256`. Follow the [dbt authoring workflow](SKILL.md) for change hashes, job waits, and discard confirmation.
+
+For `dbt_run_results`, inspect `results_available` before interpreting `nodes`. Check the returned status and failures for each requested test. An unavailable artifact or zero matching test nodes leaves validation incomplete.

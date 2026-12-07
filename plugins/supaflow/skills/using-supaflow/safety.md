@@ -6,7 +6,7 @@ These rules apply to the hosted connection only. It has no local-file exports, c
 
 1. Resolve the workspace and read the exact resource before a mutation. Prefer a get operation for a known ID.
 2. Explain the requested change, target, and impact. A specific user request can authorize an ordinary normal sync or reversible edit; do not infer unrelated changes from it.
-3. For creation, show the final actual configuration and scope, then get explicit approval. For deletion, `jobs_cancel`, `datasources_reset_catalog`, and any `pipelines_sync` with `full_resync: true` or `reset_target: true`, obtain explicit confirmation immediately before the call.
+3. For creation, show the final actual configuration and scope, then get explicit approval. For `dbt_git_discard`, deletion, `jobs_cancel`, `datasources_reset_catalog`, and any `pipelines_sync` with `full_resync: true` or `reset_target: true`, obtain explicit confirmation immediately before the call.
 4. Call only the authorized operation and pass the selected `workspace_id`. Never change tools or targets to get around an authorization error.
 5. Re-read the target or monitor the returned job ID. Report verified state; an enqueue acknowledgement is not job completion.
 

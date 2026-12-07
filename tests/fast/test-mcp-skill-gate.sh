@@ -30,7 +30,8 @@ assert_file_contains "$ENTRY" "mcp-workflows.md" "Code entry: references local w
 assert_file_contains "$ENTRY" "Never blindly repeat a mutation through another surface" "Code entry: no cross-surface mutation retry"
 assert_file_contains "$ENTRY" "do not copy hosted response contracts" "Code entry: no hosted-parser reuse"
 
-assert_file_contains "$SAFE" "Required sequence for every non-read-only MCP call" "local executor: mutation sequence"
+assert_file_contains "$SAFE" "Required sequence for other non-read-only MCP calls" "local executor: mutation sequence"
+assert_file_contains "$SAFE" "dbt_files_save.*dbt_execute" "local executor: authorized model authoring and validation"
 assert_file_contains "$SAFE" "Read current state first" "local executor: read before write"
 assert_file_contains "$SAFE" "Re-read state after the tool call" "local executor: verify after write"
 assert_file_contains "$SAFE" "MCP approval alone is not confirmation" "local executor: explicit authorization"

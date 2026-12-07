@@ -163,43 +163,9 @@ print(f\"State: {d.get('state')}\")
 
 The CLI auto-encrypts any plaintext value in the env file before submission. Unchanged `enc:` prefixed values are passed through without re-encryption.
 
-## Step 6: Re-test the Connection (Optional)
+## Step 6: Verify the saved settings
 
-For a datasource that is enabled, you can offer to re-test the connection after editing. Skip this step if it is disabled.
-
-"Would you like to test the updated connection?"
-
-If yes, run a connection test and poll for the result:
-
-```bash
-supaflow datasources test <NAME_OR_API_NAME> --json | python3 -c "
-import sys,json; d=json.load(sys.stdin)
-if 'error' in d: print('ERROR: ' + d['error']['message']); sys.exit(1)
-print(f\"Test job started: {d.get('job_id','unknown')}\")
-"
-```
-
-Poll job status until terminal state (`completed`, `completed_with_warning`, `failed`, `cancelled`):
-
-```bash
-supaflow jobs status <JOB_ID> --json | python3 -c "
-import sys,json; d=json.load(sys.stdin)
-if 'error' in d: print(d['error']['message']); sys.exit(1)
-status = d['job_status']
-msg = d.get('status_message') or ''
-resp = d.get('job_response')
-if resp:
-    print(f\"Status: {status} | {resp}\")
-else:
-    print(f\"Status: {status} | {msg}\")
-"
-```
-
-`jobs status` returns ONLY these 4 fields: `id`, `job_status`, `status_message`, `job_response`. Do NOT invent other fields.
-
-If the test fails, use `jobs get <JOB_ID> --json` to get the full error details for diagnosis.
-
----
+The edit command tests proposed settings for enabled datasources before saving. Reread the datasource by ID. For a requested retest of an enabled datasource, `supaflow datasources test <identifier> --json` waits for completion and returns `job_id` on success. Inspect available job details on failure.
 
 ## Guardrails Summary
 

@@ -14,13 +14,19 @@ These paths belong to the local MCP process on the Claude Code machine. Verify a
 
 Workspace- or host-mutating tools: `workspaces_select`, `datasources_create`, `datasources_edit`, `datasources_test`, `datasources_enable`, `datasources_disable`, `datasources_refresh`, `pipelines_create_from_plan`, `pipelines_create`, `pipelines_edit`, `pipelines_schema_select`, `pipelines_schema_add`, `pipelines_enable`, `pipelines_disable`, `pipelines_sync`, `projects_create`, `schedules_create`, `schedules_edit`, `schedules_enable`, `schedules_disable`, `schedules_run`, `agent_start` (never with `approve: true` unless the user explicitly asked -- approval switches the tenant's job routing to the new agent), `agent_stop`.
 
-Destructive tools: `datasources_delete`, `pipelines_delete`, `schedules_delete`, `jobs_cancel`, `agent_remove` (always -- it force-removes the container; with `purge: true` it also deletes the agent identity volume, so the next start enrolls a brand-new agent), `agent_upgrade` (CLI/MCP 0.5.0+; stops and replaces the current container but preserves the identity volume and attempts rollback), and `pipelines_sync` when `reset_target: true`.
+Destructive tools: `projects_delete` (includes dependent pipelines), `datasources_reset_catalog` (pauses affected activity), `dbt_git_discard` (loses selected working changes), `datasources_delete`, `pipelines_delete`, `schedules_delete`, `jobs_cancel`, `agent_remove` (always -- it force-removes the container; with `purge: true` it also deletes the agent identity volume, so the next start enrolls a brand-new agent), `agent_upgrade` (CLI/MCP 0.5.0+; stops and replaces the current container but preserves the identity volume and attempts rollback), and `pipelines_sync` when `reset_target: true`.
 
 Credential-bearing outputs: `datasources_get`, env-file exports, and some logs can include `configs`, encrypted secret blobs, token-like values, or other credential-shaped data. Never paste those values into chat. When reporting datasource details, use only safe fields: `name`, `api_name`, `id`, `state`, `connector_name`, `connector_type`, project linkage, counts, and non-secret capability summaries.
 
 That rule is about **chat hygiene, not disk hygiene**. Sensitive datasource fields are stored encrypted -- a `BEFORE INSERT OR UPDATE` trigger (`encrypt_datasource_config`) encrypts them server-side, and the CLI holds no decryption key. So `datasources_get` returns `enc:` envelopes, and `output_file` exports write those same envelopes. Writing an env-file export to disk is safe and is the intended way to edit a datasource: **do not refuse `output_file` on secret-hygiene grounds.** What you must not do is echo envelopes (or key fingerprints) into the transcript, because the transcript is durable and the blobs are noise.
 
-## Required sequence for every non-read-only MCP call
+## dbt and connector workflows
+
+Read-only dbt tools include project and run lists, project get, file list/get, run results, lineage, catalog, docs get, and Git status/diff. Connector list and doctor are read-only. Local connector init, check, manifest check/generate, test, lock and build may run code or write host files. Use the intended host and an explicitly scoped project directory.
+
+A request to author and validate a model covers its `dbt_files_save` and requested `dbt_execute` jobs. A requested connector build covers its documented local checks and `connectors_build`. Within that approved scope, verify inputs and results at each step and continue without asking again. Scope other writes (docs save, preview, import, branch, switch, commit and pull) to the requested operation. Show the exact paths and obtain immediate confirmation before discard. Obtain authorization for the branch and remote before push. Project creation and destructive operations retain their confirmation gates.
+
+## Required sequence for other non-read-only MCP calls
 
 1. Read current state first with the narrowest read-only tool that proves the target exists.
 2. Present the exact operation in plain language, including workspace, target name/api_name/id, changed fields, file path if any, and blast radius.

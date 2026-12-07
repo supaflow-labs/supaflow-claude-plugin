@@ -29,10 +29,10 @@ On access denial, have the user or their administrator check the active account 
 
 ## Local prerequisites
 
-- Node.js 18 or newer, Python 3 for the local hook/JSON parsers, and Supaflow CLI 0.8.0 or newer.
+- Node.js 18 or newer, Python 3 for the local hook/JSON parsers, and Supaflow CLI 0.10.0 or newer.
 - Install/update the CLI yourself, or explicitly approve the assistant doing so:
   `npm install -g @getsupaflow/cli`.
-- Authenticate in your own terminal with `supaflow auth login`, then select a workspace with `supaflow workspaces select <name-or-uuid>`. CLI 0.8.0+ login opens your browser for PKCE sign-in and consent. API keys remain optional for headless use through `SUPAFLOW_API_KEY`, which overrides stored OAuth. Existing keys work only while API access and API keys remain enabled. Older CLI releases may prompt for a key; upgrade to CLI 0.8.0 or newer. Never paste credentials into chat.
+- Authenticate in your own terminal with `supaflow auth login`, then select a workspace with `supaflow workspaces select <name-or-uuid>`. CLI 0.8.0+ login opens your browser for PKCE sign-in and consent. API keys remain optional for headless use through `SUPAFLOW_API_KEY`, which overrides stored OAuth. Existing keys work only while API access and API keys remain enabled. Older CLI releases may prompt for a key; upgrade to CLI 0.10.0 or newer. Never paste credentials into chat.
 - Docker is required only for local private-agent lifecycle operations.
 
 The package's `.mcp.json` launches `supaflow mcp` in Claude Code. That stdio server comes from the existing CLI and uses its local credentials and selected workspace. A SessionStart hook reports setup issues and injects the entry rules; it never installs dependencies or logs in for the user. Read the setup gate even if the hook did not run.
@@ -52,6 +52,8 @@ If the local MCP server is unavailable, the setup gate can route to local CLI co
 | `/supaflow-code:explain-job-failure` | Stored response/log diagnosis |
 | `/supaflow-code:sync-pipeline` | Normal sync and job monitoring |
 | `/supaflow-code:create-schedule` | Reviewed cadence/timezone and recurring sync |
+
+Use `build-supaflow-connector` for standalone Python source development. When deployment is also requested, `manage-supaflow-agent` checks the intended host, container and artifact compatibility before deployment.
 
 The `supaflow-agents` skill manages local enrollment, status, logs, upgrade, stop, and removal through the existing CLI/local MCP capabilities. Enrollment approval changes tenant job routing; never activate an agent without an explicit request. Upgrade stops and replaces a container, and purging an identity volume requires explicit confirmation.
 

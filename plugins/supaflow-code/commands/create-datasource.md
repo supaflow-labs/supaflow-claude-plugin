@@ -134,9 +134,9 @@ Note the env file path from the output. The generated header records the role. R
 
 ## Step 5: Read the Env File and Identify Fields
 
-Read the scaffolded env file to understand which fields are required, optional, and sensitive:
+Use scaffold metadata to determine which fields are required, optional, and sensitive:
 
-Use the Read tool to read the env file. Look for annotation comments in this format:
+Use the init metadata or inspect annotation comments and field names only. Keep assigned values out of tool output. The scaffold uses annotations like these:
 
 ```env
 # Database Host (required)          <-- non-sensitive, ask in chat
@@ -152,20 +152,15 @@ Categorize each field:
 - `(required, sensitive)` or just `(sensitive)` -- user must fill these directly in the file; NEVER ask in chat
 - `(optional)` -- use default if present, or skip
 
-## Step 6: Ask About Existing Credentials File
+## Step 6: Collect connection settings
 
-Before asking for any values, ask the user:
-
-"Do you have connection credentials in an existing file (e.g., `.env`, `config.json`, `credentials.yaml`, or a cloud provider config)? If so, please share the path and I'll extract the values automatically."
-
-- If yes: Use the Read tool to read their file. Extract values matching the env file properties. Fill in non-sensitive values using the Edit tool.
-- If no: Ask for non-sensitive required fields **one at a time**. This is an exception-free application of the one-question-at-a-time rule -- do not batch credential questions. Fill each value using the Edit tool as the user provides it.
+Ask for non-sensitive required settings one at a time. If the user already has credentials, have them populate the scaffold locally from their existing file. Preserve existing assignments without reading credential values into the conversation.
 
 **GUARDRAIL: NEVER ask for passwords, secrets, API keys, tokens, private keys, or any field marked `(sensitive)` in chat.**
 
 ## Step 7: Handle Sensitive Fields
 
-After filling in non-sensitive values, identify which sensitive fields are still empty in the env file.
+Use field annotations to tell the user which sensitive settings to fill locally. Ask them to confirm completion.
 
 Tell the user exactly which fields they need to fill:
 
@@ -205,7 +200,7 @@ supaflow datasources create --role <ROLE> --from <ENV_FILE> --json | python3 -c 
 import sys,json; d=json.load(sys.stdin)
 if 'error' in d: print('ERROR: ' + d['error']['message']); sys.exit(1)
 print(f\"Created datasource: {d.get('name')} (api_name={d.get('api_name')}, id={d.get('id')})\")
-print(f\"State: {d.get('state')} | Connector: {d.get('connector_type')}\")
+print(f\"State: {d.get('state')} | Connector: {d.get('connector')}\")
 for warning in d.get('warnings', []): print('WARNING: ' + warning)
 "
 ```
@@ -216,35 +211,7 @@ If creation fails with an auth or workspace error, stop and recheck Step 1.
 
 ## Step 9: Test the Connection and Verify Readiness
 
-After creation, trigger a connection test and poll for the result:
-
-```bash
-supaflow datasources test <NAME_OR_API_NAME> --json | python3 -c "
-import sys,json; d=json.load(sys.stdin)
-if 'error' in d: print('ERROR: ' + d['error']['message']); sys.exit(1)
-print(f\"Test job started: {d.get('job_id','unknown')}\")
-"
-```
-
-Poll the job status using only the 4 fields returned by `jobs status` (`id`, `job_status`, `status_message`, `job_response`):
-
-```bash
-supaflow jobs status <JOB_ID> --json | python3 -c "
-import sys,json; d=json.load(sys.stdin)
-if 'error' in d: print(d['error']['message']); sys.exit(1)
-job_st = d['job_status']
-msg = d.get('status_message') or ''
-resp = d.get('job_response')
-if resp:
-    print(f\"Status: {job_st} | {resp}\")
-else:
-    print(f\"Status: {job_st} | {msg}\")
-"
-```
-
-Repeat polling until `job_status` is one of: `completed`, `completed_with_warning`, `failed`, `cancelled`.
-
-Do NOT invent fields -- `jobs status` returns ONLY `id`, `job_status`, `status_message`, `job_response`.
+Creation already waited for the saved connection test. Use the returned datasource ID and job ID. If create reports a saved ID with a test failure, retain that ID and proceed to Step 10.
 
 If the connection test succeeds, check the datasource state before you say it is ready for pipeline creation:
 
@@ -315,7 +282,7 @@ Common failure causes and fixes:
 - **SSL error**: Check sslMode setting in the env file
 - **API credential invalid**: OAuth token expired or client ID/secret wrong
 
-After identifying the issue, guide the user to fix the env file and retry creation (Step 8).
+After identifying the issue, correct settings on the saved ID using the edit workflow, or retry a transient failure with `supaflow datasources test <saved-id> --json`. The command waits for completion. Recheck the saved datasource state.
 
 ---
 

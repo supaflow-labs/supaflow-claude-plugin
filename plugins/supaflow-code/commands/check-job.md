@@ -66,7 +66,7 @@ print(jobs[0]['id'])
 
 ## Status Check
 
-Run `jobs status` with the resolved job ID. This command returns a lightweight payload (~100 bytes) suitable for polling.
+Run `jobs status` with the resolved job ID. The plain JSON response below includes the full `job_response`. For compact polling add `--summary` and read `job.status` instead.
 
 ```bash
 supaflow jobs status <JOB_ID> --json

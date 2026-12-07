@@ -37,13 +37,13 @@ Run these checks when the local MCP surface is unavailable, before invoking a CL
 ### Node and CLI
 
 - Check `node --version`; require Node.js 18 or newer. Never auto-install Node. If absent or too old, give the user the official Node installation guidance and stop.
-- Check `supaflow --version`; require CLI 0.8.0 or newer. If missing or outdated, offer `npm install -g @getsupaflow/cli` and wait for explicit confirmation before running it. If declined, provide the command for the user and stop.
+- Check `supaflow --version`; require CLI 0.10.0 or newer. If missing or outdated, offer `npm install -g @getsupaflow/cli` and wait for explicit confirmation before running it. If declined, provide the command for the user and stop.
 - Recheck after installation/upgrade. SessionStart warnings describe local setup only and do not authorize an install.
 
 ### Authentication and workspace
 
 - Run `supaflow auth status --json`; check `authenticated` and `workspace_id`.
-- If unauthenticated, the user runs `supaflow auth login` in their own terminal. On CLI 0.8.0+, browser OAuth with PKCE is the default; do not ask them to create an API key for normal interactive setup.
+- If unauthenticated, the user runs `supaflow auth login` in their own terminal. On CLI 0.10.0+, browser OAuth with PKCE is the default; do not ask them to create an API key for normal interactive setup.
 - If no workspace is selected, ask the user to choose from `supaflow workspaces list --json`; select only that workspace and reread auth status.
 - Do not print the CLI's credential file, environment variables, or key values. When multiple accounts/workspaces are plausible, confirm the local account/workspace rather than reusing hosted-connection IDs.
 
@@ -62,5 +62,5 @@ Never silently fall back from the hosted edition to this edition, start private 
 - API keys remain an option for headless/CI use or when explicitly chosen. The user configures `SUPAFLOW_API_KEY` securely in their own environment; it takes precedence over stored OAuth. Never ask for the value or print the environment or credential file. Keys can be created in Supaflow Settings > API Keys.
 - Existing API-key logins remain supported when API access and API keys are enabled; do not force migration or log out a working user. Browser login replaces a stored API key; API-key login replaces stored OAuth. Do not remove either without the user's intent.
 - Updated `auth_status` reports `method: oauth` or `method: api_key`; older releases may omit `method`. Gate on `authenticated` and verify remote access with `workspaces_list` or `supaflow workspaces list --json`, not by looking for `api_key` in a file. Do not equate configured credentials with verified workspace access.
-- If `auth login` prompts for a key, the CLI lacks the browser-login default. Explain the version mismatch and offer an approved upgrade to CLI 0.8.0 or newer.
+- If `auth login` prompts for a key, the CLI lacks the browser-login default. Explain the version mismatch and offer an approved upgrade to CLI 0.10.0 or newer.
 - Never initiate login through an MCP tool, approve browser consent for the user, or silently switch to API keys after an OAuth error. Have the user finish login, then recheck auth status and workspace access. Hosted OAuth remains a separate connection.

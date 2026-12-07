@@ -60,9 +60,11 @@ supaflow jobs get <job-id> --json
 
 **`jobs get` is context-aware:** while a job is running, it may return only lightweight status. Once the job reaches a terminal state (completed, failed, etc.), it includes full per-object details with metrics. Even so, prefer `jobs status` for polling and use `jobs get` only after terminal state.
 
+Local MCP `jobs_status` runs `jobs status --summary` and returns `job.status` and `job.statusMessage`. The plain CLI JSON examples below return top-level `job_status` and `status_message`.
+
 **Polling pattern for agents:**
 ```bash
-# Use `jobs status` for polling -- 4 fields, lightweight while job is running
+# Plain JSON includes job_response. Use --summary for compact polling.
 supaflow jobs status <job-id> --json
 # While running: { "id": "...", "job_status": "running", "status_message": "...", "job_response": null }
 # After terminal: { "id": "...", "job_status": "completed", "status_message": "...", "job_response": { "total_objects": 2, ... } }
@@ -74,7 +76,7 @@ supaflow jobs get <job-id> --json
 
 **IMPORTANT: In polling loops, NEVER use `status` as a shell variable name.** It is a read-only builtin in zsh. Use `job_status` or `poll_status` instead.
 
-**Use `jobs status` (not `jobs get`) for polling.** While a job is running, `job_response` is null and the payload is ~100 bytes. After terminal state, `job_response` includes summary counts (total_objects, total_rows_source, total_rows_destination, total_failed, total_skipped). Use `jobs get` only when you need per-object stage metrics.
+For compact polling use `supaflow jobs status <id> --summary --json` and read `job.status`. Plain `--json` includes the full `job_response` by default. Use `jobs get` for per-object details.
 
 Job details (only in terminal state) include per-object metrics showing the three-stage pipeline execution:
 
@@ -179,7 +181,7 @@ Follow [Explain job failure](../../commands/explain-job-failure.md) to verify th
 supaflow pipelines sync my_pipeline --json
 # Returns: { "job_id": "...", "pipeline_id": "...", "status": "queued" }
 
-# Poll with lightweight status
+# Poll with the full CLI status shape
 supaflow jobs status <job-id> --json
 # Repeat until job_status reaches a terminal state (including skipped and timed_out)
 

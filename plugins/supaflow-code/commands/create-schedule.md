@@ -117,6 +117,8 @@ Wait for the user's answer. Capture the cron expression.
 
 **Question 2 -- Timezone:**
 
+The scheduler executes the cron expression in UTC. Convert the requested local time and weekday to UTC before submitting. The timezone is display metadata. For a DST-observing zone, explain the seasonal shift of a fixed UTC cron and confirm the intended behavior.
+
 Ask: "What timezone should the schedule use? (Press Enter to use UTC, or specify a timezone like `America/New_York` or `Europe/London`.)"
 
 Wait for the user's answer. Default to `UTC` if the user presses Enter or says "UTC" or "default".
@@ -134,7 +136,7 @@ Show a confirmation summary and wait for explicit yes before creating.
 ```
 Schedule:   <SCHEDULE_NAME>
 Pipeline:   <PIPELINE_NAME>
-Cron:       <CRON_EXPRESSION> (<TIMEZONE>)
+Cron:       <UTC_CRON_EXPRESSION> (UTC)
 Timezone:   <TIMEZONE>
 
 Create this schedule?

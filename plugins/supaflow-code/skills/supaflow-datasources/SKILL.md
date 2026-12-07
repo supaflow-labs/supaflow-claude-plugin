@@ -312,10 +312,10 @@ Disabled datasources cannot be used by pipelines until re-enabled.
 
 ## Deletion
 
-Soft-delete a datasource:
+Show the exact datasource and explain that deletion also deletes dependent projects and pipelines. Obtain explicit confirmation of this cascade before running:
 
 ```bash
-supaflow datasources delete <identifier> --json
+supaflow datasources delete <identifier> --yes --json
 ```
 
 ## Encrypting Sensitive Values
@@ -323,9 +323,6 @@ supaflow datasources delete <identifier> --json
 Encrypt values manually for use in env files:
 
 ```bash
-# Encrypt a single value
-supaflow encrypt "my-secret" --json
-
 # Encrypt all sensitive fields in an env file
 supaflow encrypt --file <filename>.env
 ```
