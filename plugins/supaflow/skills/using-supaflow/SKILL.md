@@ -54,4 +54,9 @@ For "build a pipeline," discover existing datasources and pipelines first. Do no
 Find the transformation project with `dbt_projects_list` and `dbt_projects_get`. Inspect the current revision and project tree with `dbt_files_list`, then read upstream SQL and existing schema YAML with `dbt_files_get`. Use a scratch project or an existing personal feature branch. Save the model SQL and its schema tests separately with `dbt_files_save`. Supply the expected revision on each save and use the returned revision for the next file. On a conflict, reread the file and reconcile the change.
 
 Use `dbt_execute` with the model selector to compile, run, and test in order. Wait for each job using `jobs_status`. On failure, inspect that job before submitting another command. Read `dbt_run_results` using the specific job ID. Report the status and failures of each requested test node. Missing artifacts and zero matching tests leave validation incomplete.
+
+Use `dbt_projects_import` to provision from Git and wait for the import job and source revision 1. For Git-bound projects, inspect `dbt_git_status` and create or switch to a personal branch before saving files. Use the current status token and reviewed file hashes for commit or discard. Pull and push use the selected linked account.
+
+For full-project validation, omit selectors. Run parse, list, compile, seed, run, test, snapshot, build, docs_generate and source_freshness serially. Use `dbt_preview` with the saved model path and read its job results. Use `dbt_runs_list` to find a docs publication, `dbt_lineage` for its graph, and `dbt_docs_get` or `dbt_docs_save` for model and column documentation. `dbt_catalog` reads warehouse metadata for the project's datasource.
+
 Pass the resolved workspace ID on every workspace-scoped call.

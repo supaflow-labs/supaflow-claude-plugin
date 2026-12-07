@@ -54,7 +54,7 @@ Use for: "check job", "latest sync", "is the pipeline done", "what happened to j
    - If the input is not a UUID, call `mcp__supaflow__pipelines_list` with `limit: 200`, match by `name`, `api_name`, or `id`, then call `mcp__supaflow__jobs_list` with `filter: ["pipeline=<pipeline-id>"]` and `limit: 1`.
    - If the list result is truncated (`total > data.length`) and no match was found, page with `offset` before saying not found.
 3. Call `mcp__supaflow__jobs_status` with the resolved job id.
-4. Parse only `id`, `job_status`, `status_message`, and `job_response`.
+4. Read `job.id`, `job.status`, `job.statusMessage`, and `job.updatedAt`.
 5. If the status is terminal and the user asked for details or results, call `mcp__supaflow__jobs_get`. Parse only `execution_duration_ms`, `ended_at`, `job_response`, and `object_details`.
 6. Report only fields that exist in the returned JSON. Do not invent `duration`, `completed_at`, `objects`, `rows_read`, `progress`, or `eta`.
 
@@ -71,10 +71,10 @@ Use for: "cancel job", "stop job", "cancel this sync".
    - Otherwise call `mcp__supaflow__pipelines_list` with `limit: 200`, match the pipeline by `name`, `api_name`, or `id`, then call `mcp__supaflow__jobs_list` with `filter: ["pipeline=<pipeline-id>"]` and `limit: 1`.
    - If the pipeline list is truncated (`total > data.length`) and no match was found, page with `offset` before saying not found.
 4. Call `mcp__supaflow__jobs_status` with the resolved job id.
-5. Continue only if `job_status` is `queued`, `picked`, or `running`. If it is terminal, report the current state and STOP without calling cancellation.
-6. Present the exact `id`, `job_status`, and `status_message`. Explain that cancellation stops further processing, ask exactly one explicit confirmation question, and wait. MCP approval is not workflow confirmation.
+5. Continue only if `job.status` is `queued`, `picked`, or `running`. If it is terminal, report the current state and STOP without calling cancellation.
+6. Present the exact `job.id`, `job.status`, and `job.statusMessage`. Explain that cancellation stops further processing, ask exactly one explicit confirmation question, and wait. MCP approval is not workflow confirmation.
 7. After confirmation, call `mcp__supaflow__jobs_cancel` with the job id. Parse only `id` and `job_status`; success returns `job_status: "cancelled"`.
-8. Call `mcp__supaflow__jobs_status` again. Report the verified database `job_status` and actor-stamped `status_message`; the agent process may observe the cancellation asynchronously.
+8. Call `mcp__supaflow__jobs_status` again. Report the verified `job.status` and `job.statusMessage`; the agent process may observe the cancellation asynchronously.
 
 The cancellation tool itself invokes one atomic RPC. The surrounding status reads are for user confirmation and verification, not validation inside the command.
 
