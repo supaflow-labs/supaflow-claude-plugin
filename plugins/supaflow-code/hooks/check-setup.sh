@@ -14,7 +14,7 @@ if [ -z "${_SUPAFLOW_HOOK_TEST:-}" ]; then
   fi
 fi
 
-MIN_CLI_VERSION="0.10.0"
+MIN_CLI_VERSION="0.11.0"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PLUGIN_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -44,7 +44,7 @@ if ! command -v supaflow &>/dev/null; then
   warnings+=("[SETUP:CLI] The Supaflow CLI is not installed. Resolve via the CLI gate above (offer to install, run only on confirmation) before using the terminal CLI path.")
 else
   cli_version=$(supaflow --version 2>/dev/null || echo "0.0.0")
-  if [ "$(printf '%s\n' "$MIN_CLI_VERSION" "$cli_version" | sort -V | head -n1)" != "$MIN_CLI_VERSION" ]; then
+  if ! [[ "$cli_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || [ "$(printf '%s\n' "$MIN_CLI_VERSION" "$cli_version" | sort -V | head -n1)" != "$MIN_CLI_VERSION" ]; then
     warnings+=("[SETUP:CLI] The Supaflow CLI v${cli_version} is outdated (requires v${MIN_CLI_VERSION}+). Resolve via the CLI gate above (offer to upgrade, run only on confirmation) before using the terminal CLI path.")
   fi
 

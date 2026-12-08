@@ -59,7 +59,7 @@ supaflow workspaces select <name-or-uuid>
 
 > **Agent note:** never log in on the user's behalf with a key pasted into chat. The non-interactive `--key <value>` flag is a local convenience for the user's own terminal only -- not an agent workflow. A secret in the transcript is treated as compromised.
 
-Browser login stores refreshable OAuth credentials. Local stdio MCP shares this login; hosted OAuth remains separate. Existing API-key logins stay valid. If an older CLI prompts for a key, offer an approved upgrade to CLI 0.10.0 or newer.
+Browser login stores refreshable OAuth credentials. Local stdio MCP shares this login; hosted OAuth remains separate. Existing API-key logins stay valid. If an older CLI prompts for a key, offer an approved upgrade to CLI 0.11.0 or newer.
 
 API keys remain an option for headless use or explicit user preference. API keys start with `ak_` and are created at https://app.supa-flow.io > Settings > API Keys.
 

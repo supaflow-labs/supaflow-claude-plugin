@@ -31,7 +31,7 @@ assert_file_contains "$ENTRY" "Never blindly repeat a mutation through another s
 assert_file_contains "$ENTRY" "do not copy hosted response contracts" "Code entry: no hosted-parser reuse"
 
 assert_file_contains "$SAFE" "Required sequence for other non-read-only MCP calls" "local executor: mutation sequence"
-assert_file_contains "$SAFE" "dbt_files_save.*dbt_execute" "local executor: authorized model authoring and validation"
+assert_file_contains "$SAFE" "dbt_files_save.*dbt_compile" "local executor: authorized model authoring and validation"
 assert_file_contains "$SAFE" "Read current state first" "local executor: read before write"
 assert_file_contains "$SAFE" "Re-read state after the tool call" "local executor: verify after write"
 assert_file_contains "$SAFE" "MCP approval alone is not confirmation" "local executor: explicit authorization"

@@ -12,6 +12,9 @@ These rules apply to the hosted connection only. It has no local-file exports, c
 
 ## Destructive and maintenance actions
 
+- For `dbt_seed`, `dbt_run`, `dbt_snapshot`, and `dbt_build`, confirm the warehouse target and selected scope. Confirm any `full_refresh: true` explicitly because it can replace tables.
+- For `dbt_test`, confirm any writes to stored failure tables. For `dbt_compile` and `dbt_docs_generate`, account for project macros that can write to the warehouse and confirm those effects.
+- Before overwriting source or documentation with `dbt_files_save` or `dbt_docs_save`, confirm the path and intended edit at the reviewed revision.
 - Deletes: resolve and display the exact datasource, pipeline, project, or schedule. Explain dependent-resource impact returned by the service. Confirm before calling the corresponding delete operation.
 - Cancellation: read `jobs_status`, continue only for a `queued`, `picked`, or `running` job, show its ID/state, explain the processing interruption, and confirm before `jobs_cancel`. Re-read the status afterward.
 - Full resync: explain that cursors are reset and all selected data is reread. A target reset also drops/recreates destination tables; it requires full resync. Confirm the exact pipeline and selected scope before either flag is true.

@@ -112,7 +112,24 @@ These skills contain background knowledge. Use them when you need connector deta
 
 Find the transformation project with `dbt_projects_list` and `dbt_projects_get`. Inspect the current revision and project tree with `dbt_files_list`, then read upstream SQL and existing schema YAML with `dbt_files_get`. Use a scratch project or an existing personal feature branch. Save the model SQL and its schema tests separately with `dbt_files_save`. Supply the expected revision on each save and use the returned revision for the next file. On a conflict, reread the file and reconcile the change.
 
-Use `dbt_execute` with the model selector to compile, run, and test in order. Wait for each job using `jobs_status`. On failure, inspect that job before submitting another command. Read `dbt_run_results` using the specific job ID. Report the status and failures of each requested test node. Missing artifacts and zero matching tests leave validation incomplete.
+Check the local MCP tool list first. If the named command is missing, upgrade to a CLI version that lists the named command in `supaflow dbt --help`, then restart the stdio session.
+
+Each command queues a job for `project_id` and accepts optional `vars` (a JSON object). Selectors are arrays of dbt expressions. Threads range from 1 to 32.
+
+| Tool | Purpose | Other optional arguments |
+| --- | --- | --- |
+| `dbt_parse` | Parse the project and validate its manifest. | `threads` |
+| `dbt_list` | List matching project resources. | `select`, `exclude` |
+| `dbt_compile` | Compile selected nodes to SQL. Project macros can execute SQL and change warehouse data during compilation. | `select`, `exclude`, `threads` |
+| `dbt_seed` | Load selected seed files into warehouse tables. A full refresh can replace tables. | `select`, `exclude`, `threads`, `full_refresh` |
+| `dbt_run` | Materialize selected models in the warehouse. A full refresh can replace tables. | `select`, `exclude`, `threads`, `full_refresh` |
+| `dbt_test` | Run selected data tests. Configured tests can replace stored failure tables. | `select`, `exclude`, `threads` |
+| `dbt_snapshot` | Update snapshot history in the warehouse. | `select`, `exclude`, `threads` |
+| `dbt_build` | Build selected seeds, snapshots and models and run tests. A full refresh can replace tables. | `select`, `exclude`, `threads`, `full_refresh` |
+| `dbt_docs_generate` | Compile and publish project documentation and catalog artifacts. Project macros can change warehouse data during compilation. | `select`, `exclude`, `threads` |
+| `dbt_source_freshness` | Check selected sources against their configured freshness thresholds. | `select`, `exclude`, `threads` |
+
+Before queuing `dbt_compile` or `dbt_docs_generate`, check whether the selected project macros can write to the warehouse. Obtain explicit user confirmation of the target and scope for warehouse writes, stored test failures, and overwrites of source files or documentation. Confirm any full refresh explicitly. To validate a model, queue `dbt_compile`, `dbt_run`, and `dbt_test` with its selector in sequence. Wait for each job using `jobs_status`. On failure, inspect that job before submitting another command. Read `dbt_run_results` using the specific job ID. Report the status and failures of each requested test node. Missing artifacts and zero matching tests leave validation incomplete.
 
 Use `dbt_projects_import` to provision from Git and wait for the import job and source revision 1. For Git-bound projects, inspect `dbt_git_status` and create or switch to a personal branch before saving files. For a scratch project use `projects_create` with `type: "transformation"` and the selected destination. While the project is provisioning, poll the returned `init_job_id` with `jobs_status` until successful before listing or editing files. Inspect a failed initialization before continuing. For Git, inspect `dbt_git_status`, create the personal branch with `dbt_git_branch` and its current status token, then wait for the returned job to succeed before editing. To switch an existing branch, pass its name, `expected_revision` from the current `branch.workspace_revision`, and `binding_sha256` from `repository.binding_sha256`. Read `revision` from `dbt_files_list` after the branch is ready for the first save, then chain the revision returned by each save.
 
