@@ -15,6 +15,13 @@ If access is denied, check the active Supaflow account and saved permissions bef
 You need a Supaflow account: [create one](https://app.supa-flow.io/sign-up) or [sign in](https://app.supa-flow.io/sign-in). See the [Claude setup guide](https://www.supa-flow.io/agentic-data-pipelines/claude-plugin) for the hosted and separate Code editions.
 
 1. Install **Supaflow** from its published listing/marketplace, or upload this plugin folder as a ZIP for private testing.
+
+   In Claude Code 2.1.275 or later, you can install the hosted plugin with this slash command.
+
+   ```text
+   /plugin install supaflow --marketplace supaflow-labs/supaflow-claude-plugin
+   ```
+
 2. Open the plugin's **Connectors** tab and add/connect Supaflow.
 3. Complete OAuth for the intended Supaflow account. If password sign-in is needed and an email-code page appears, choose **Use another method** and then **Sign in with your password**. Enter credentials only in Supaflow's sign-in form, never in chat.
 4. Ask Claude to verify the authenticated identity and accessible workspaces. Choose a workspace if more than one matches your request.
