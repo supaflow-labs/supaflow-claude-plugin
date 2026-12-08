@@ -75,7 +75,7 @@ assert_contains "$output" "not installed" "missing CLI: output contains 'not ins
 
 # Scenario 3: Old CLI version
 mock_dir=$(create_mock_cli)
-export MOCK_CLI_VERSION="0.7.99"
+export MOCK_CLI_VERSION="0.10.0"
 output=$(run_hook_with_mocks "$mock_dir")
 unset MOCK_CLI_VERSION
 assert_contains "$output" "outdated" "old CLI version: output contains 'outdated'"
