@@ -142,6 +142,12 @@ for (const entry of marketplace.plugins) {
         assert(fs.existsSync(path.join(root, 'skills', skill, 'SKILL.md')));
       }
     });
+    check('hosted: setup routes local requests to the bundled skills', () => {
+      const setup = text(path.join(root, 'skills/supaflow-setup/SKILL.md'));
+      for (const skill of ['manage-supaflow-agent', 'build-supaflow-connector']) {
+        assert(setup.includes(`(../${skill}/SKILL.md)`), `missing setup route to ${skill}`);
+      }
+    });
     check('hosted: directory icon and privacy policy are present', () => {
       assert.equal(manifest.privacyPolicyUrl, 'https://www.supa-flow.io/legal/privacy-policy');
       assert.equal(manifest.icon, '.claude-plugin/icon.png');
