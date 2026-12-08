@@ -29,4 +29,6 @@ An empty workspace is not an authentication failure. Direct users to configure m
 
 Summarize the verified account, selected workspace, connections found, and remaining setup. Offer a read-only first task, such as listing pipelines or inspecting one existing pipeline. Route the user's chosen operational task through [using-supaflow](../using-supaflow/SKILL.md); obtain separate approval for changes or execution.
 
-Link the [Claude setup guide](https://www.supa-flow.io/agentic-data-pipelines/claude-plugin) when useful. Hosted setup does not require local software or a private agent. For explicitly requested local-agent operations, explain the separate Supaflow Code edition for Claude Code linked from that guide; do not attempt those operations through hosted MCP.
+Link the [Claude setup guide](https://www.supa-flow.io/agentic-data-pipelines/claude-plugin) when useful. Hosted setup does not require local software or a private agent.
+
+If the user explicitly asks to manage a private agent or deploy a built connector, route that task to the bundled [private-agent skill](../manage-supaflow-agent/SKILL.md). For building or testing a Python connector, use the bundled [connector development skill](../build-supaflow-connector/SKILL.md). Follow the selected skill’s capability checks on the intended host before starting local work. Keep hosted onboarding read-only.
