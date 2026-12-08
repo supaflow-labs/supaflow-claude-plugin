@@ -1,8 +1,8 @@
 {
   "name": "supaflow-code",
   "displayName": "Supaflow Code",
-  "version": "0.3.11",
-  "description": "Manage Supaflow pipelines, datasources, schedules, jobs, and local private agents in Claude Code with the Supaflow CLI and its local MCP server. GitHub install; requires a local shell.",
+  "version": "0.3.12",
+  "description": "Manage Supaflow pipelines, datasources, schedules, jobs, and dbt Core™ models in Claude Code with the Supaflow CLI and its local MCP server. Build Python source connectors and run private Docker agents. Install from GitHub. Requires a local shell and Supaflow CLI 0.11.0 or newer.",
   "author": {
     "name": "Supaflow, LLC",
     "email": "support@supa-flow.io",
