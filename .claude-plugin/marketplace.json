@@ -10,14 +10,14 @@
   "plugins": [
     {
       "name": "supaflow",
-      "description": "Build, run, monitor, and troubleshoot data pipelines through the hosted Supaflow MCP connection. Build Python sources and manage private Docker agents when the target host and CLI are accessible.",
+      "description": "Build, run, and troubleshoot data pipelines and dbt Core™ models through the hosted Supaflow MCP connection. Build Python sources and manage private Docker agents when the target host and CLI are accessible.",
       "category": "productivity",
       "source": "./plugins/supaflow",
       "homepage": "https://www.supa-flow.io/agentic-data-pipelines/claude-plugin"
     },
     {
       "name": "supaflow-code",
-      "description": "Claude Code workflows with the local Supaflow CLI, CLI-backed MCP tools, and private-agent lifecycle support. Install from GitHub.",
+      "description": "Claude Code workflows for pipelines, dbt Core™ models, Python source connectors, and private agents with the local Supaflow CLI and CLI-backed MCP tools. Install from GitHub with Supaflow CLI 0.11.0 or newer.",
       "category": "development",
       "source": "./plugins/supaflow-code",
       "homepage": "https://www.supa-flow.io"
