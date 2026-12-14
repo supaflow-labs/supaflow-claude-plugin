@@ -42,30 +42,29 @@ if total > len(d['data']):
 - If no arguments given, present the list and ask the user which datasource is the source and which is the destination.
 - Capture both `api_name` and `id` for later steps. You need `id` for project matching and duplicate checks.
 
-## Step 3: Find or Create a Project for the Destination
+## Step 3: Reuse the destination project
 
-Projects link pipelines to a destination warehouse. Match by `warehouse_datasource_id` (NOT `warehouse_name`).
-
-```bash
-supaflow projects list --json | python3 -c "
-import sys,json; d=json.load(sys.stdin)
-if 'error' in d: print(d['error']['message']); sys.exit(1)
-for p in d['data']:
-    if p['type'] != 'pipeline': continue
-    print(f\"{p['name']} | warehouse_id={p.get('warehouse_datasource_id','?')} | dest={p.get('warehouse_name','?')} ({p.get('warehouse_connector_name','?')}) | pipelines={p.get('pipeline_count',0)} | api_name={p['api_name']}\")
-"
-```
-
-Compare each project's `warehouse_datasource_id` against the destination datasource's `id` from Step 2.
-
-- If a pipeline project exists for that destination `id`: use it (capture `api_name`).
-- If no project exists: create one.
+Supaflow normally creates a pipeline project when a replication destination becomes active. Wait for the saved test to pass and verify the destination is active. Refresh projects in the selected workspace even if you listed them before creating the destination. Substitute the destination UUID from Step 2.
 
 ```bash
-supaflow projects create --name "<Destination Name> Project" --destination <destination-api-name> --json
+supaflow projects list --json | python3 -c '
+import json, sys
+response = json.load(sys.stdin)
+if "error" in response or response["total"] != len(response["data"]):
+    sys.exit("Project lookup failed or was incomplete")
+for project in response["data"]:
+    if (project["type"] == "pipeline" and project["state"] == "active"
+            and project["warehouse_datasource_id"] == sys.argv[1]):
+        print(json.dumps({key: project[key] for key in ("id", "name", "api_name")}))
+' '<destination-uuid>'
 ```
 
-Parse the create response to get the new project's `api_name`.
+- If the user specified a project, verify it matches. Resolve any mismatch before proceeding.
+- Otherwise reuse the sole eligible match, even with zero pipelines. If several match, show their names and IDs and ask which to use.
+- If none match, check workspace, readiness and access, then refresh once. A failed or incomplete lookup never justifies creation.
+- Only create a missing or intentionally separate project with explicit approval of its name and destination. Verify the saved project's destination ID.
+
+Capture the resolved project's `api_name` for init and creation.
 
 ## Step 4: Check for Existing Pipelines (Duplicate Prevention)
 

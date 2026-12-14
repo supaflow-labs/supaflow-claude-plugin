@@ -241,7 +241,7 @@ print(f\"Refresh status: {d.get('status')} | Message: {d.get('message','')}\")
 
 **On success:** Tell the user one of these, depending on the role of the datasource:
 - **Source datasource:** Connection test passed, datasource is `active`, and schema refresh completed. Mention the api_name and that it is ready for pipeline creation.
-- **Destination datasource:** Connection test passed and datasource is `active`. Mention the api_name and that it is ready to be used as a project destination.
+- **Destination datasource:** Connection test passed and datasource is `active`. Report the api_name. Supaflow normally creates a pipeline project when a replication destination becomes active. For a follow-up pipeline, refresh the project list and [reuse the matching project](../skills/supaflow-pipelines/SKILL.md#projects). Do not create a project in this step.
 
 **On failure:** Proceed to Step 10.
 

@@ -70,6 +70,15 @@ assert_json_has_field "$F" "data['data'][0]['warehouse_datasource_id']" "project
 assert_json_has_field "$F" "data['data'][0]['warehouse_name']" "projects-list: has data[0].warehouse_name"
 assert_json_has_field "$F" "data['data'][0]['warehouse_connector_name']" "projects-list: has data[0].warehouse_connector_name"
 assert_json_has_field "$F" "data['data'][0]['pipeline_count']" "projects-list: has data[0].pipeline_count"
+# Exercise the command's project filter with a zero-pipeline match and three decoys.
+project_filter="$(sed -n '/^supaflow projects list --json | python3 -c /,/<destination-uuid>/p' "$CODE_PLUGIN_ROOT/commands/create-pipeline.md" | sed '1d;$d')"
+matches="$(python3 -c "$project_filter" ds-dst-001 < "$F")"
+assert_contains "$matches" "proj-001" "reuse the active destination project with zero pipelines"
+assert_not_contains "$matches" "proj-00[234]" "exclude other destinations, transformations and inactive projects"
+if python3 -c "$project_filter" ds-dst-001 <<< '{"data":[],"total":1}' 2>/dev/null; then
+  echo "FAIL: incomplete project list was treated as empty"
+  exit 1
+fi
 echo ""
 
 # --- datasources-get.json ---

@@ -18,7 +18,11 @@ Follow [the connection/workspace gate](../using-supaflow/SKILL.md), [safety rule
 
 ## Create a pipeline
 
-1. Discover existing `datasources_list` and `projects_list` results. Resolve the source and destination by their actual IDs and active states; verify the project is a pipeline project and match its `destinationDatasourceId` to the destination ID. Create a project only after reviewing its destination/name and obtaining explicit approval; then reread it.
+1. Use `datasources_list` to resolve active source and destination IDs. Supaflow normally creates a pipeline project when a replication destination becomes active. After the saved connection test succeeds and the destination is active, fetch a fresh `projects_list` in the selected `workspace_id`. Read all `projects` pages using `limit`, `offset` and `total`. Match active projects of type `pipeline` by `destinationDatasourceId` equal to the destination UUID.
+   - If the user specified a project, verify it matches. Resolve any mismatch before proceeding.
+   - Otherwise reuse the sole eligible match, even with zero pipelines. If several match, show their names and IDs and ask which to use.
+   - If none match, check workspace, readiness and access, then refresh once. A failed or incomplete lookup never justifies creation.
+   - Only create a missing or intentionally separate project with explicit approval of its name and destination. Verify the saved project's destination ID.
 2. Traverse `pipelines_list` before preparing a new pipeline. Detect duplicates using `sourceDatasourceId` and `destinationDatasourceId`. If one exists, show it and its selected objects; ask whether to use/edit it or intentionally create a separate pipeline. Never silently rename or duplicate after a constraint error.
 3. Resolve the pipeline name and ensure the source catalog has been discovered. Read it with `datasources_catalog(refresh: false)`; any refresh requires separate authorization and job monitoring.
 4. Call `pipelines_prepare_create(source, project)`. The result is a short-lived signed plan, not a file on the user's machine. Present the actual `config`, `object_count_total`, `objects_preview`, and `object_preview_truncated` values.

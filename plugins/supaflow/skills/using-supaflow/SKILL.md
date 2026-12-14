@@ -37,7 +37,7 @@ If access is denied, check the active Supaflow account and saved permissions bef
 
 Read the relevant skill and [safety rules](safety.md) before acting. Read [hosted response contracts](response-contracts.md) before interpreting results. Commands in this package route to these same skills; they do not grant permission or bypass the host's approval UI.
 
-For "build a pipeline," discover existing datasources and pipelines first. Do not begin by asking for credentials or creating redundant datasources. Resolve the destination project, then prepare and review a pipeline plan.
+For "build a pipeline," discover existing datasources and pipelines first. Do not begin by asking for credentials or creating redundant datasources. Supaflow normally creates a pipeline project when a replication destination becomes active. Follow the [pipeline skill](../supaflow-pipelines/SKILL.md) to reuse it before preparing the plan.
 
 ## Operation boundaries
 
