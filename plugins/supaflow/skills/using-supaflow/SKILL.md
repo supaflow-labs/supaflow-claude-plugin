@@ -28,7 +28,7 @@ If access is denied, check the active Supaflow account and saved permissions bef
 | --- | --- |
 | Author or test dbt models, manage branches or publish changes | See “Author and test a dbt model” below |
 | Get started, connect/reconnect, choose a workspace, or check setup readiness | [supaflow-setup](../supaflow-setup/SKILL.md) |
-| Build or test a Python source connector | [build-supaflow-connector](../build-supaflow-connector/SKILL.md) |
+| Build or test a Python source or structured destination | [build-supaflow-connector](../build-supaflow-connector/SKILL.md) |
 | Manage a private Docker agent or deploy a built connector | [manage-supaflow-agent](../manage-supaflow-agent/SKILL.md) |
 | Discover, create, edit, test, or refresh datasources | `supaflow-datasources` |
 | Discover, inspect, create, edit, delete, or sync pipelines | `supaflow-pipelines` |
