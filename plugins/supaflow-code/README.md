@@ -53,7 +53,7 @@ If the local MCP server is unavailable, the setup gate can route to local CLI co
 | `/supaflow-code:sync-pipeline` | Normal sync and job monitoring |
 | `/supaflow-code:create-schedule` | Reviewed cadence/timezone and recurring sync |
 
-Use `build-supaflow-connector` for standalone Python source development. When deployment is also requested, `manage-supaflow-agent` checks the intended host, container and artifact compatibility before deployment.
+Use `build-supaflow-connector` for standalone Python source and structured destination development with a compatible CLI. When deployment is also requested, `manage-supaflow-agent` checks the intended host, container and artifact compatibility before deployment.
 
 The `supaflow-agents` skill manages local enrollment, status, logs, upgrade, stop, and removal through the existing CLI/local MCP capabilities. Enrollment approval changes tenant job routing; never activate an agent without an explicit request. Upgrade stops and replaces a container, and purging an identity volume requires explicit confirmation.
 

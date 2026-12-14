@@ -1,8 +1,16 @@
 # Plugin distribution and migration
 
+## Shared connector skill
+
+Copy `public/build-supaflow-connector/SKILL.md` from the reviewed
+`supaflow-connector-dev-skills` revision into both packages. Record the file's
+SHA-256 in `tests/fast/connector-skill.sha256`, update both package versions
+and run `tests/run-tests.sh --medium`. Verify template and suite availability
+on the target CLI before using them. Hosted MCP alone cannot run these checks.
+
 ## Version 0.4.3 review
 
-Both CLI skills match [shared skills commit 490fa7132b186642ad2e2429a19bed9f4769304e](https://github.com/supaflow-labs/supaflow-connector-dev-skills/commit/490fa7132b186642ad2e2429a19bed9f4769304e) byte for byte. Release verification includes a fresh scaffold with the released CLI and SDK default and trials of the exact provider archive.
+Both CLI skills matched [shared skills commit 490fa7132b186642ad2e2429a19bed9f4769304e](https://github.com/supaflow-labs/supaflow-connector-dev-skills/commit/490fa7132b186642ad2e2429a19bed9f4769304e) byte for byte. Release verification includes a fresh scaffold with the released CLI and SDK default and trials of the exact provider archive.
 
 ## Source boundaries
 

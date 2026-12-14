@@ -44,7 +44,7 @@ When using the CLI path, invoke the namespaced command for the requested workflo
 | Request | Command or skill |
 | --- | --- |
 | Author or test dbt models, manage branches or publish changes | See “Author and test a dbt model” below |
-| Build a standalone Python SDK source | [build-supaflow-connector](../build-supaflow-connector/SKILL.md) |
+| Build a standalone Python source or structured destination | [build-supaflow-connector](../build-supaflow-connector/SKILL.md) |
 | Create or edit a datasource | `/supaflow-code:create-datasource`, `/supaflow-code:edit-datasource` |
 | Create, edit, or delete a pipeline | `/supaflow-code:create-pipeline`, `/supaflow-code:edit-pipeline`, `/supaflow-code:delete-pipeline` |
 | Check or diagnose a job | `/supaflow-code:check-job`, `/supaflow-code:explain-job-failure` |
