@@ -1,10 +1,17 @@
 {
   "data": [{
     "id": "proj-001", "name": "snowflake_project", "api_name": "snowflake_project",
-    "type": "INGESTION", "state": "active",
+    "type": "pipeline", "state": "active",
     "warehouse_datasource_id": "ds-dst-001", "warehouse_name": "my_snowflake",
-    "warehouse_connector_name": "Snowflake", "pipeline_count": 2,
+    "warehouse_connector_name": "Snowflake", "pipeline_count": 0,
     "created_at": "2026-03-01T00:00:00.000Z"
+  }, {
+    "id": "proj-002", "type": "transformation", "state": "active", "warehouse_datasource_id": "ds-dst-001"
+  }, {
+    "id": "proj-003", "type": "pipeline", "state": "inactive", "warehouse_datasource_id": "ds-dst-001"
+  }, {
+    "id": "proj-004", "type": "pipeline", "state": "active", "warehouse_datasource_id": "ds-dst-002",
+    "name": "snowflake_project", "api_name": "other_project", "warehouse_name": "my_snowflake"
   }],
-  "total": 1, "limit": 50, "offset": 0
+  "total": 4, "limit": 50, "offset": 0
 }

@@ -11,8 +11,8 @@ Use for: "create pipeline", "sync source to destination", "build a pipeline". Th
    - Call `mcp__supaflow__datasources_list` with `limit: 200`.
    - Resolve the source and destination by `name`, `api_name`, or `id`.
    - Capture source `id` and `api_name`; capture destination `id` and `api_name`.
-   - Call `mcp__supaflow__projects_list`; match the destination by `warehouse_datasource_id`, not by name.
-   - If no project exists for the destination id, create a project only after explicit confirmation, then re-read `projects_list`.
+   - Supaflow normally creates a pipeline project when a replication destination becomes active. After activation, refresh `mcp__supaflow__projects_list` and match active `pipeline` rows in `data` by `warehouse_datasource_id` equal to the destination ID.
+   - Follow the [project reuse rules](../supaflow-pipelines/SKILL.md#projects). A project with zero pipelines is eligible. Never infer permission to create another from a pipeline request.
 3. Run the duplicate-prevention gate before preparing config:
    - Page `mcp__supaflow__pipelines_list` with `limit: 200` and increasing `offset` until all pages are exhausted.
    - Compare each pipeline's `source.datasource_id` to the source id and `destination.datasource_id` to the destination id.

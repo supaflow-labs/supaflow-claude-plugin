@@ -15,31 +15,14 @@ All CLI commands require authentication and an active workspace.
 
 ## Projects
 
-Pipelines belong to projects. A project ties pipelines to a destination warehouse datasource.
+Supaflow normally creates a pipeline project when a replication destination becomes active. After a new destination passes its saved test and is active, discard earlier project lists. In the selected workspace, use `projects_list` or `supaflow projects list --json`. Match `data` rows with `type` = `pipeline`, `state` = `active` and `warehouse_datasource_id` equal to the destination UUID. Names and pipeline counts are unreliable identifiers.
 
-```bash
-# List projects
-supaflow projects list --json
+- If the user specified a project, verify it matches. Resolve any mismatch before proceeding.
+- Otherwise reuse the sole eligible match, even with zero pipelines. If several match, show their names and IDs and ask which to use.
+- If none match, check workspace, readiness and access, then refresh once. A failed or incomplete lookup never justifies creation.
+- Only create a missing or intentionally separate project with explicit approval of its name and destination. Verify the saved project's destination ID.
 
-# Create a project
-supaflow projects create --name "My Project" --destination <datasource-identifier> --json
-```
-
-The `--destination` flag accepts a datasource UUID or api_name. Optional: `--type <type>` (values: `pipeline`, `transformation`; default: `pipeline`). For an activation pipeline, create a `pipeline` project and set the pipeline configuration to `pipeline_type: ACTIVATION`. Do not use `activation` or `ingestion` as a new project type.
-
-Project commands include `list`, `create`, and `delete`. There is no `projects get`. Use `projects list` to find existing projects -- it returns `warehouse_datasource_id`, `warehouse_name`, `warehouse_connector_name`, and `pipeline_count`.
-
-**Before creating a project, check if one already exists for the destination:**
-```bash
-supaflow projects list --json | python3 -c "
-import sys,json; d=json.load(sys.stdin)
-if 'error' in d: print(d['error']['message']); sys.exit(1)
-for p in d['data']:
-    print(f\"{p['name']} | warehouse_id={p.get('warehouse_datasource_id','?')} | dest={p.get('warehouse_name','?')} ({p.get('warehouse_connector_name','?')}) | pipelines={p.get('pipeline_count',0)} | api_name={p['api_name']}\")
-"
-```
-
-**Match projects by `warehouse_datasource_id`** (not `warehouse_name` which is a display label and may not be unique). Compare against the destination datasource's `id` from `datasources list`. If a project already exists for that destination ID, use it. Only create a new project if none matches.
+For activation, use a `pipeline` project and set `pipeline_type` to `ACTIVATION`. Keep dbt `transformation` projects separate. There is no `projects get` command.
 
 ## Pipeline Configuration Options
 

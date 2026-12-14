@@ -53,7 +53,7 @@ When using the CLI path, invoke the namespaced command for the requested workflo
 | Cancel a job | `supaflow-jobs` skill |
 | Manage a local Docker agent | `supaflow-agents` skill |
 
-For "build a pipeline," start with the create-pipeline workflow: discover existing datasources and duplicates before branching to datasource creation. Do not automatically run or schedule the created pipeline.
+For "build a pipeline," start with the create-pipeline workflow: discover existing datasources and duplicates before branching to datasource creation. Supaflow normally creates a pipeline project when a replication destination becomes active. [Resolve it by destination ID](../supaflow-pipelines/SKILL.md#projects) before proposing another. Do not automatically run or schedule the created pipeline.
 
 ## Conversation discipline
 
