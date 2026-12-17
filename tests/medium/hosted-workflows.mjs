@@ -53,7 +53,7 @@ contains('plaintext credentials never go through the client', entry, /Never send
 contains('encrypted envelopes must not be fabricated', safe, /fabricate encrypted envelopes/);
 
 contains('datasource init comes before creation', datasources, /datasources_init\(connector, role\)/);
-const createDatasourceCommand = read('commands/create-datasource.md');
+const createDatasourceCommand = read('skills/create-datasource/SKILL.md');
 for (const [name, source] of [['command', createDatasourceCommand], ['skill', datasources]]) {
   contains(`datasource ${name} resolves both connection roles`, source, /role: "SOURCE"[\s\S]*role: "DESTINATION"/);
   contains(`datasource ${name} carries the explicit role into init and create`, source, /same explicit role[\s\S]*datasources_create|same explicit role to both `datasources_init` and `datasources_create`/);
@@ -89,6 +89,7 @@ contains('null response does not invent logs', jobs, /Null response means no fur
 contains('missing rows are unavailable, not zero', jobs, /Missing row counts are unavailable, not zero/);
 contains('empty details do not prove zero rows', jobs, /empty details list alone does not prove/);
 contains('cancellation requires current state and confirmation', jobs, /explicit confirmation immediately before `jobs_cancel`/);
+contains('schedule timing uses UTC', schedules, /five-field UTC cron expression/);
 contains('schedule timezone is reviewed', schedules, /do not silently assume the user's local timezone or UTC/);
 contains('schedule create/list cron names remain distinct', schedules, /schedule.cron`.*`cron_schedule`/);
 contains('schedule history baseline is captured before triggering', schedules,

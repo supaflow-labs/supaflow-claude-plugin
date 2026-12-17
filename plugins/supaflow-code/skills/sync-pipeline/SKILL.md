@@ -1,7 +1,8 @@
 ---
+name: sync-pipeline
 description: Trigger a sync and poll for completion
 allowed-tools: Bash(supaflow *)
-argument-hint: [pipeline-name]
+argument-hint: "[pipeline-name]"
 ---
 
 # Sync a Supaflow Pipeline

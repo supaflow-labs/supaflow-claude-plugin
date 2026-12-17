@@ -170,7 +170,7 @@ The cancel command itself makes one cancellation RPC call. The status reads abov
 
 ## Diagnosing Failures
 
-Follow [Explain job failure](../../commands/explain-job-failure.md) to verify the CLI syntax for a how-to request or inspect the stored error and failed object stages for a live diagnosis.
+Follow [Explain job failure](../explain-job-failure/SKILL.md) to verify the CLI syntax for a how-to request or inspect the stored error and failed object stages for a live diagnosis.
 
 ## Common Operations
 

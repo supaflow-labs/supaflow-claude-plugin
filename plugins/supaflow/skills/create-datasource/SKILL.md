@@ -1,11 +1,12 @@
 ---
+name: create-datasource
 description: Create a datasource through hosted Supaflow MCP
 argument-hint: "[connector-or-datasource]"
 ---
 
 # create-datasource
 
-This is a hosted-MCP workflow, not a local command. Follow [the connection and workspace gate](../skills/using-supaflow/SKILL.md) and [safety rules](../skills/using-supaflow/safety.md), then read [supaflow-datasources](../skills/supaflow-datasources/SKILL.md).
+This is a hosted-MCP workflow, not a local command. Follow [the connection and workspace gate](../using-supaflow/SKILL.md) and [safety rules](../using-supaflow/safety.md), then read [supaflow-datasources](../supaflow-datasources/SKILL.md).
 
 Resolve the intended connection role before configuration: use `role: "SOURCE"` for a source or `role: "DESTINATION"` for a destination. If the request does not establish the intended use, ask; connector type alone does not determine the role. Pass the same explicit role to both `datasources_init` and `datasources_create`, along with the resolved `workspace_id`. Source defaults apply only to omitted configuration properties; preserve explicit choices and review any disabled source discovery before creation. Include the role in the final approval summary.
 

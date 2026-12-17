@@ -1,7 +1,8 @@
 ---
+name: delete-pipeline
 description: Delete a pipeline
 allowed-tools: Bash(supaflow *)
-argument-hint: [pipeline-name]
+argument-hint: "[pipeline-name]"
 ---
 
 # Delete a Supaflow Pipeline

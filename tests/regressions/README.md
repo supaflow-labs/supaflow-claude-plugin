@@ -20,7 +20,7 @@ Known failure modes from real sessions, tied to the tests that now cover them.
 | Guessed pipeline defaults without running pipelines init | Early plugin sessions | medium/test-command-guardrails.sh: create-pipeline mentions pipelines init |
 | Silently renamed pipeline after duplicate constraint | Early plugin sessions | medium/test-command-guardrails.sh: create-pipeline has duplicate stop language |
 | Blindly retried failed job with "transient issue" explanation | Early plugin sessions | medium/test-command-guardrails.sh: explain-job-failure has no blind retry language |
-| Treated partial edit as blanket approval | Early plugin sessions | plugins/supaflow-code/commands/create-pipeline.md and hosted-workflows.mjs: final configuration approval |
+| Treated partial edit as blanket approval | Early plugin sessions | plugins/supaflow-code/skills/create-pipeline/SKILL.md and hosted-workflows.mjs: final configuration approval |
 | Defaulted to all objects without asking | Session 6c4fbb21 | medium/test-command-guardrails.sh: create-pipeline contains Object Scope |
 | Used nonexistent `jobs run` command for sync | Session 6c4fbb21 | medium/test-command-guardrails.sh: sync-pipeline contains pipelines sync |
 

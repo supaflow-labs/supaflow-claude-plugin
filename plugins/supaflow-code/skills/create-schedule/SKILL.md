@@ -1,7 +1,8 @@
 ---
+name: create-schedule
 description: Schedule a pipeline on a cron
 allowed-tools: Bash(supaflow *)
-argument-hint: [pipeline-name]
+argument-hint: "[pipeline-name]"
 ---
 
 # Create a Supaflow Schedule

@@ -48,4 +48,6 @@ Follow [the connection/workspace gate](../using-supaflow/SKILL.md), [safety rule
 
 For `full_resync: true` or `reset_target: true`, explain cursor reset and target-table destruction, confirm the exact pipeline/scope immediately before the call, and require full resync for target reset. Never turn these flags on as an automatic failure-recovery step.
 
+Prefer the reviewed plan above. Direct `pipelines_create` is available only when the complete structured configuration and object selection are already known. Resolve the same project, check duplicates, present the actual configuration and scope, obtain explicit final approval and verify the result. Never use direct creation to bypass an expired plan or retry an uncertain mutation.
+
 If the service reports destination schema reuse, show the schema and conflicting connector type. Set `confirm_schema_reuse` only after the user approves sharing that schema.

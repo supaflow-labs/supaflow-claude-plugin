@@ -86,9 +86,12 @@ for (const entry of marketplace.plugins) {
     assert(words.length >= 40);
     assert.equal(text(path.join(root, 'LICENSE')), text(path.join(repo, 'LICENSE')));
   });
-  check(`${entry.name}: expected command inventory`, () => {
-    const expected = entry.name === 'supaflow' ? [...commands, 'setup'] : commands;
-    assert.deepEqual(fs.readdirSync(path.join(root, 'commands')).sort(), expected.map((c) => `${c}.md`).sort());
+  const tasks = entry.name === 'supaflow' ? [...commands, 'setup'] : commands;
+  check(`${entry.name}: task skill inventory`, () => {
+    assert(!fs.existsSync(path.join(root, 'commands')));
+    const actual = fs.readdirSync(path.join(root, 'skills')).filter(name =>
+      /^argument-hint:/m.test(frontmatter(path.join(root, 'skills', name, 'SKILL.md'))));
+    assert.deepEqual(actual.sort(), [...tasks].sort());
   });
   const files = walk(root);
   for (const file of files.filter((f) => f.endsWith('.md'))) {
@@ -108,13 +111,25 @@ for (const entry of marketplace.plugins) {
       assert.match(fm, /^description: .{15,}$/m);
     });
   }
-  for (const file of files.filter((f) => f.endsWith('.md') && path.dirname(f) === path.join(root, 'commands'))) {
-    check(`${entry.name}: command frontmatter in ${path.basename(file)}`, () => {
+  for (const task of tasks) {
+    const file = path.join(root, 'skills', task, 'SKILL.md');
+    check(entry.name + ': task frontmatter in ' + task, () => {
       const fm = frontmatter(file);
       assert.match(fm, /^description: .+$/m);
       assert.match(fm, /^argument-hint: .+$/m);
-      if (entry.name === 'supaflow') assert(!/^allowed-tools:/m.test(fm));
-      else assert.match(fm, /^allowed-tools: .*Bash\(supaflow \*\)/m);
+      assert.doesNotMatch(fm, /^user-invocable:\s*false/m);
+      if (entry.name === 'supaflow') {
+        assert(!/^allowed-tools:/m.test(fm));
+        if (task === 'setup') return;
+        const domain = task.includes('job') ? 'jobs' : task.split('-').at(-1) + 's';
+        for (const target of ['using-supaflow/SKILL.md', 'using-supaflow/safety.md', 'supaflow-' + domain + '/SKILL.md']) {
+          assert(text(file).includes('(../' + target + ')'), task + ' must route to ' + target);
+        }
+        assert.match(text(file), /workspace_id/);
+      } else {
+        assert.match(fm, /^allowed-tools: .*Bash\(supaflow \*\)/m);
+        assert.match(text(file), /setup-preamble\.md/);
+      }
     });
   }
 
@@ -127,20 +142,16 @@ for (const entry of marketplace.plugins) {
       : { command: 'supaflow', args: ['mcp'] });
   });
   if (entry.name === 'supaflow') {
-    check('hosted: setup command routes to a bundled onboarding skill without OpenAI-only wiring', () => {
+    check('hosted: setup skill routes to a bundled onboarding skill without OpenAI-only wiring', () => {
       assert.equal(entry.homepage, manifest.homepage);
       assert.equal(manifest.onboardingSkill, undefined);
       assert.equal(manifest.extensions, undefined);
-      const command = text(path.join(root, 'commands/setup.md'));
+      const command = text(path.join(root, 'skills/setup/SKILL.md'));
       const targets = [...command.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)].map((match) => match[1]);
-      assert(targets.some((target) => path.resolve(root, 'commands', target)
+      assert(targets.some((target) => path.resolve(root, 'skills/setup', target)
         === path.join(root, 'skills/supaflow-setup/SKILL.md')));
       assert(fs.existsSync(path.join(root, 'skills/supaflow-setup/SKILL.md')));
-      const invokedSkills = [...command.matchAll(/`supaflow:([a-z-]+)`/g)].map((match) => match[1]);
-      assert.deepEqual(invokedSkills, ['supaflow-setup']);
-      for (const skill of invokedSkills) {
-        assert(fs.existsSync(path.join(root, 'skills', skill, 'SKILL.md')));
-      }
+      assert.match(command, /read-only/);
     });
     check('hosted: setup routes local requests to the bundled skills', () => {
       const setup = text(path.join(root, 'skills/supaflow-setup/SKILL.md'));

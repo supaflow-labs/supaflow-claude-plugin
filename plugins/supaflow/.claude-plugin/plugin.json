@@ -1,7 +1,7 @@
 {
   "name": "supaflow",
   "displayName": "Supaflow",
-  "version": "0.4.12",
+  "version": "0.4.13",
   "description": "Build, run, and troubleshoot data pipelines directly in Claude. Move data across SaaS apps, databases, data warehouses, and data lakes with ETL, ELT, and reverse ETL. Build and test dbt Core™ models with Git branch workflows. Create and test connections, manage schedules, and follow jobs and logs. With shell access to the target host, use the Supaflow CLI to build Python connectors and run private agents in your own VPC.",
   "author": {
     "name": "Supaflow, LLC",

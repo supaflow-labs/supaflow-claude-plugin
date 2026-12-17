@@ -1,7 +1,8 @@
 ---
+name: check-job
 description: Check job status or latest sync result
 allowed-tools: Bash(supaflow *)
-argument-hint: [job-id or pipeline-name]
+argument-hint: "[job-id or pipeline-name]"
 ---
 
 # Check Supaflow Job Status

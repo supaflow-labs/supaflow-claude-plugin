@@ -8,7 +8,7 @@ description: Inspect, create, edit, enable, disable, delete, or run Supaflow sch
 Follow [the connection/workspace gate](../using-supaflow/SKILL.md), [safety rules](../using-supaflow/safety.md), and [response contracts](../using-supaflow/response-contracts.md). Every call includes the resolved `workspace_id`.
 
 1. List and page `schedules_list` before creating a schedule. Resolve the existing target pipeline by its actual ID; do not create redundant schedules for the same target/timing without the user's explicit choice.
-2. Clarify frequency and timezone. Convert the request to a five-field cron expression supported by the service. Show the exact timezone and human-readable cadence; do not silently assume the user's local timezone or UTC.
+2. Clarify frequency and timezone. Convert the requested time to a five-field UTC cron expression. The timezone label is for display only. Explain any daylight saving shift and confirm the intended behavior. Show the exact timezone and human-readable cadence; do not silently assume the user's local timezone or UTC.
 3. For creation, show name, target, cron, and timezone, then obtain explicit final approval before `schedules_create`. Pass one target supported by the loaded schema (`pipeline`, `task`, or `orchestration`), not multiple targets.
 4. Creation returns `schedule.id` and `schedule.cron`; inventory rows use `cron_schedule`. Verify the created schedule by ID using a complete `schedules_list` traversal and compare timing, target, timezone, and state.
 5. For edits or enable/disable requests, resolve the existing schedule, show the exact change, obtain authorization, call the relevant operation, and verify the inventory afterward. Do not treat an edit request as authorization to run the schedule.

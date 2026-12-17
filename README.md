@@ -30,14 +30,12 @@ plugins/
   supaflow/
     .claude-plugin/plugin.json
     .mcp.json
-    commands/
     skills/
     README.md
     LICENSE
   supaflow-code/
     .claude-plugin/plugin.json
     .mcp.json
-    commands/
     skills/
     hooks/
     README.md
@@ -47,6 +45,14 @@ docs/
 ```
 
 The repository root is a marketplace, not an installable plugin. Every marketplace `source` points at one self-contained folder. There are no cross-package symlinks or runtime imports.
+
+## Shared hosted skills
+
+Both editions use `skills/<name>/SKILL.md` for slash invocation. Keep the task names and argument hints stable. The local Code edition retains its own CLI permissions and setup gate.
+
+The hosted Codex skills in `supaflow-ai-plugins/plugins/supaflow/skills/` are the source for the public OpenAI ZIP and this repository's standalone hosted package. Edit the source and follow the [sync instructions](https://github.com/supaflow-labs/supaflow-ai-plugins/blob/main/vendors/openai/README.md#sync-the-public-skills). The two CLI skills still originate in `supaflow-connector-dev-skills/public/`.
+
+Both PR workflows compare all hosted skill files directly. Push paired changes to branches with the same name in both repositories. CI uses the corresponding branch in the other repository when present and otherwise compares with its main branch. Re-run the first check after pushing the second branch.
 
 ## Develop and validate without installing
 
