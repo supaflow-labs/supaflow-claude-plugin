@@ -1,6 +1,6 @@
 # Supaflow plugins for Claude
 
-This repository is the GitHub marketplace for two independent [Supaflow](https://www.supa-flow.io) plugin packages. Both operate the existing Supaflow platform; neither implements a new MCP server. Choose one edition for a workflow so local CLI credentials cannot be confused with a hosted OAuth connection.
+This marketplace offers two plugins from [Supaflow Data](https://www.supa-flow.io). Both use the existing Supaflow platform. Choose one edition per workflow to keep hosted OAuth and local CLI credentials separate.
 
 | Package | Installable name | Intended use | Execution surface |
 | --- | --- | --- | --- |
@@ -9,7 +9,8 @@ This repository is the GitHub marketplace for two independent [Supaflow](https:/
 
 ## Install from GitHub in Claude Code
 
-For account signup and hosted onboarding, see the [Supaflow for Claude setup guide](https://www.supa-flow.io/agentic-data-pipelines/claude-plugin). The hosted package includes read-only onboarding through a natural-language setup request or `/supaflow:setup` where slash commands are supported.
+- **Supaflow** — Follow the [Claude setup guide](https://www.supa-flow.io/agentic-data-pipelines/claude-plugin) and [enable Claude under OAuth applications](https://www.supa-flow.io/docs/settings/api-keys#enable-api-access-first). The hosted package includes read-only onboarding through a natural-language setup request or `/supaflow:setup` where slash commands are supported.
+- **Supaflow Code** — In a local Claude Code session, [install and authenticate the Supaflow CLI](https://www.supa-flow.io/docs/cli). The local MCP server uses the CLI’s credentials.
 
 Register the repository as a marketplace, then install the desired edition by its full ID:
 
