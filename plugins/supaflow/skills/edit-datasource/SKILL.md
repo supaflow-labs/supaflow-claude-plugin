@@ -1,11 +1,12 @@
 ---
+name: edit-datasource
 description: Edit a datasource through hosted Supaflow MCP
 argument-hint: "[datasource]"
 ---
 
 # edit-datasource
 
-This is a hosted-MCP workflow, not a local command. Follow [the connection and workspace gate](../skills/using-supaflow/SKILL.md) and [safety rules](../skills/using-supaflow/safety.md), then read [supaflow-datasources](../skills/supaflow-datasources/SKILL.md).
+This is a hosted-MCP workflow, not a local command. Follow [the connection and workspace gate](../using-supaflow/SKILL.md) and [safety rules](../using-supaflow/safety.md), then read [supaflow-datasources](../supaflow-datasources/SKILL.md).
 
 Read the exact datasource, review only the requested safe configuration changes, apply `datasources_edit` within that authorization, and verify state and any test job. Credential changes without a supported encrypted flow must be completed in the Supaflow dashboard.
 

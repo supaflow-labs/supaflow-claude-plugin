@@ -1,7 +1,8 @@
 ---
+name: edit-datasource
 description: Edit datasource config or credentials
 allowed-tools: Bash(supaflow *), Bash(snow *), Bash(aws *), Bash(gcloud *), Bash(az *), Bash(psql *), Bash(sqlcmd *), Bash(mysql *), Read, Edit
-argument-hint: [datasource-name]
+argument-hint: "[datasource-name]"
 ---
 
 # Edit Supaflow Datasource

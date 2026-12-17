@@ -16,7 +16,7 @@ Follow [the connection/workspace gate](../using-supaflow/SKILL.md), [safety rule
 
 ## Monitor an existing job
 
-1. Call `jobs_status(id)` and read `job.status` and `job.statusMessage`. Hosted polling is wrapped in `job`; it does not use the local command's `job_status` field.
+1. Call `jobs_status(id)` and read `job.status` and `job.statusMessage`. Hosted polling is wrapped in `job`. Do not assume a top-level status field.
 2. Continue while the job is nonterminal, normally with about 30 seconds between polls using the host's supported waiting mechanism. Keep the user informed during a long run. Do not launch another job, use a local shell for polling, or interpret unchanged state as failure.
 3. Terminal states are `completed`, `completed_with_warning`, `failed`, `cancelled`, `timed_out`, and `skipped`. Once terminal, call `jobs_get(id)` before the final summary. Use `jobs_logs(id)` for stored response metrics and warning/error detail. A skipped job has finished without executing the requested work: report its returned reason and available details, stop polling, and do not automatically rerun or attempt recovery.
 4. Report `job.startedAt`, `job.endedAt`, and `job.executionDurationMs` only when returned. Preserve a recorded zero duration; missing duration is not zero.
@@ -27,6 +27,8 @@ Follow [the connection/workspace gate](../using-supaflow/SKILL.md), [safety rule
 Retry failed read calls only when the returned error explicitly says `retryable: true`, respecting `retry_after_ms` and a bounded number of attempts. Stop on authorization, validation, and not-found errors; do not disguise them as transient job states.
 
 ## Diagnose failure
+
+For a failed job without an ID, use `jobs_list` with `status: "failed"` and the resolved workspace. Filter by the resolved pipeline ID when given. Ask if the target is ambiguous.
 
 Read `jobs_get` and `jobs_logs` for the same job ID. Describe the actual status message, failing object/stage, and relevant redacted response detail. `jobs_logs` is a stored control-plane response, not access to private-agent filesystem logs. Null response means no further stored detail is available; do not infer a missing error message or claim to read local logs.
 

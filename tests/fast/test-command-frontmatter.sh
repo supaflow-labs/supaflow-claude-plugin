@@ -13,8 +13,9 @@ FORBIDDEN_TOOLS=("Agent" "WebFetch" "WebSearch")
 # only assert when PyYAML is available so CI without it doesn't hard-fail.
 HAS_PYYAML=$(python3 -c "import yaml" 2>/dev/null && echo yes || echo no)
 
-for cmd_file in "$PLUGIN_ROOT/commands"/*.md; do
-    cmd_name="$(basename "$cmd_file")"
+for cmd_file in "$PLUGIN_ROOT/skills"/*/SKILL.md; do
+    grep -q "^argument-hint:" "$cmd_file" || continue
+    cmd_name="$(basename "$(dirname "$cmd_file")")"
 
     fm_check=$(has_frontmatter "$cmd_file" && echo "has_frontmatter" || echo "no_frontmatter")
     assert_contains "$fm_check" "^has_frontmatter$" "$cmd_name has YAML frontmatter"

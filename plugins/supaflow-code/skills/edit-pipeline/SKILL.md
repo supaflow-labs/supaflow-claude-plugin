@@ -1,7 +1,8 @@
 ---
+name: edit-pipeline
 description: Edit pipeline config or object selection
 allowed-tools: Bash(supaflow *), Read, Edit, Write
-argument-hint: [pipeline-name]
+argument-hint: "[pipeline-name]"
 ---
 
 # Edit a Supaflow Pipeline

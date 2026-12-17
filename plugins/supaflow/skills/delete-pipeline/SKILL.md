@@ -1,11 +1,12 @@
 ---
+name: delete-pipeline
 description: Delete a pipeline after explicit confirmation through hosted MCP
 argument-hint: "[pipeline]"
 ---
 
 # delete-pipeline
 
-This is a hosted-MCP workflow, not a local command. Follow [the connection and workspace gate](../skills/using-supaflow/SKILL.md) and [safety rules](../skills/using-supaflow/safety.md), then read [supaflow-pipelines](../skills/supaflow-pipelines/SKILL.md).
+This is a hosted-MCP workflow, not a local command. Follow [the connection and workspace gate](../using-supaflow/SKILL.md) and [safety rules](../using-supaflow/safety.md), then read [supaflow-pipelines](../supaflow-pipelines/SKILL.md).
 
 Resolve the exact pipeline and workspace, explain its deletion impact, and obtain explicit confirmation immediately before `pipelines_delete`. Verify deletion from the returned state or complete inventory. A tool permission is not deletion authorization.
 

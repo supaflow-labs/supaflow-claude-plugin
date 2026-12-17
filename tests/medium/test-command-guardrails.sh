@@ -4,7 +4,6 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/../test-helpers.sh"
 
-COMMANDS="$CODE_PLUGIN_ROOT/commands"
 SKILLS="$CODE_PLUGIN_ROOT/skills"
 
 echo "=== Command guardrail tests ==="
@@ -12,7 +11,7 @@ echo ""
 
 # --- create-pipeline.md ---
 echo "-- create-pipeline.md --"
-F="$COMMANDS/create-pipeline.md"
+F="$SKILLS/create-pipeline/SKILL.md"
 assert_file_contains "$F" "pipelines init" "create-pipeline: contains 'pipelines init'"
 assert_file_contains "$F" "pipelines list" "create-pipeline: contains 'pipelines list'"
 assert_file_contains "$F" "warehouse_datasource_id" "create-pipeline: contains 'warehouse_datasource_id'"
@@ -34,7 +33,7 @@ echo ""
 
 # --- create-datasource.md ---
 echo "-- create-datasource.md --"
-F="$COMMANDS/create-datasource.md"
+F="$SKILLS/create-datasource/SKILL.md"
 assert_file_contains "$F" "datasources init --role <ROLE>" "create-datasource: passes role when scaffolding"
 assert_file_contains "$F" "datasources create --role <ROLE>" "create-datasource: passes the same role when creating"
 assert_file_contains "$F" 'SOURCE.*DESTINATION' "create-datasource: resolves source or destination intent"
@@ -52,7 +51,7 @@ echo ""
 
 # --- edit-datasource.md ---
 echo "-- edit-datasource.md --"
-F="$COMMANDS/edit-datasource.md"
+F="$SKILLS/edit-datasource/SKILL.md"
 assert_file_contains "$F" "env-file export/edit/submit flow" "edit-datasource: preserves env-file round-trip for single-field edits"
 assert_file_contains "$F" "Do NOT hand-edit.*datasources get --json.*configs" "edit-datasource: blocks hand-edited JSON config resubmits"
 F="$SKILLS/supaflow-datasources/SKILL.md"
@@ -61,7 +60,7 @@ echo ""
 
 # --- check-job.md ---
 echo "-- check-job.md --"
-F="$COMMANDS/check-job.md"
+F="$SKILLS/check-job/SKILL.md"
 assert_file_contains "$F" "jobs list --filter" "check-job: contains 'jobs list --filter' for pipeline name resolution"
 assert_file_contains "$F" "job_status" "check-job: contains 'job_status' field name"
 assert_file_contains "$F" "status_message" "check-job: contains 'status_message' field name"
@@ -71,7 +70,7 @@ echo ""
 
 # --- explain-job-failure.md ---
 echo "-- explain-job-failure.md --"
-F="$COMMANDS/explain-job-failure.md"
+F="$SKILLS/explain-job-failure/SKILL.md"
 assert_file_contains "$F" "jobs get" "explain-job-failure: contains 'jobs get'"
 assert_file_contains "$F" "jobs logs" "explain-job-failure: contains 'jobs logs'"
 assert_file_contains "$F" "blindly retry" "explain-job-failure: contains language about not blindly retrying"
@@ -82,13 +81,13 @@ echo ""
 
 # --- edit-pipeline.md ---
 echo "-- edit-pipeline.md --"
-F="$COMMANDS/edit-pipeline.md"
+F="$SKILLS/edit-pipeline/SKILL.md"
 assert_file_contains "$F" "o\['fully_qualified_name'\]" "edit-pipeline: uses o['fully_qualified_name'] for schema list field"
 echo ""
 
 # --- delete-pipeline.md ---
 echo "-- delete-pipeline.md --"
-F="$COMMANDS/delete-pipeline.md"
+F="$SKILLS/delete-pipeline/SKILL.md"
 assert_file_contains "$F" "explicit confirmation" "delete-pipeline: contains explicit confirmation language"
 assert_file_contains "$F" "isinstance(objs, dict).*'error'" "delete-pipeline: treats schema list as raw array"
 echo ""
@@ -96,7 +95,7 @@ echo ""
 # --- create-schedule.md ---
 echo ""
 echo "-- create-schedule.md --"
-F="$COMMANDS/create-schedule.md"
+F="$SKILLS/create-schedule/SKILL.md"
 assert_file_contains "$F" "schedules list" "create-schedule: checks for existing schedules"
 assert_file_contains "$F" "schedules create" "create-schedule: contains schedules create"
 assert_file_contains "$F" "confirm\|Confirm\|Create this schedule" "create-schedule: contains confirmation language"
@@ -108,7 +107,7 @@ assert_file_contains "$F" "d\['cron'\]" "create-schedule: create response uses d
 # --- sync-pipeline.md ---
 echo ""
 echo "-- sync-pipeline.md --"
-F="$COMMANDS/sync-pipeline.md"
+F="$SKILLS/sync-pipeline/SKILL.md"
 assert_file_contains "$F" "pipelines sync" "sync-pipeline: contains pipelines sync"
 assert_file_contains "$F" "job_id" "sync-pipeline: captures job_id from response"
 assert_file_contains "$F" "jobs status" "sync-pipeline: polls with jobs status"

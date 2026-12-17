@@ -1,7 +1,8 @@
 ---
+name: explain-job-failure
 description: Diagnose a failed job
 allowed-tools: Bash(supaflow *)
-argument-hint: [job-id]
+argument-hint: "[job-id]"
 ---
 
 # Explain Supaflow Job Failure
@@ -10,7 +11,7 @@ For a CLI how-to question, run `supaflow jobs logs --help` and check global opti
 
 ## Inspect a failed job
 
-When the user provides job output for interpretation, use the supplied evidence directly. For a live lookup, run the [setup gate](../skills/using-supaflow/setup-preamble.md) first. Use the same job UUID for both reads.
+When the user provides job output for interpretation, use the supplied evidence directly. For a live lookup, run the [setup gate](../using-supaflow/setup-preamble.md) first. Use the same job UUID for both reads.
 
 ```bash
 supaflow jobs logs <job-uuid> --json
