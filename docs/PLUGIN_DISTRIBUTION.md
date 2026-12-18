@@ -16,7 +16,7 @@ Both CLI skills matched [shared skills commit 490fa7132b186642ad2e2429a19bed9f47
 
 The repository's `.claude-plugin/marketplace.json` is a catalog. It points at two self-contained packages:
 
-- `plugins/supaflow`: original identity `supaflow`, display name Supaflow, hosted HTTP MCP with optional CLI-aware Python connector and private-agent skills.
+- `plugins/supaflow`: original identity `supaflow`, display name Supaflow Data, hosted HTTP MCP with optional CLI-aware Python connector and private-agent skills.
 - `plugins/supaflow-code`: identity `supaflow-code`, display name Supaflow Code, local CLI-backed stdio MCP plus CLI workflows; supported in Claude Code only.
 
 Keep the existing marketplace name `supaflow` so repository registration remains stable. Plugin entry names match the corresponding manifest names. Source paths are relative to the repository root. Every package contains its own README, license, manifest, MCP config, and referenced skill files; no sibling or repository-root runtime dependency is allowed.
@@ -64,7 +64,7 @@ bash tests/run-tests.sh --medium
 
 Before publishing, explicitly authorize and test each chosen host/package:
 
-- Hosted: install the Supaflow package, connect through OAuth, verify the intended personal/org identity and workspace, list datasources/pipelines, traverse sparse selected-object pages, and run one authorized normal sync while monitoring its specific job to terminal.
+- Hosted: install the Supaflow Data package, connect through OAuth, verify the intended personal/org identity and workspace, list datasources/pipelines, traverse sparse selected-object pages, and run one authorized normal sync while monitoring its specific job to terminal.
 - Code: load/install Supaflow Code in Claude Code; verify the local CLI account/workspace, stdio discovery, hook setup behavior, namespaced command loading, and requested local workflows. Local-agent changes need their own explicit authorization.
 - A previously working bare connector does not prove the newly packaged skills were installed or exercised.
 - A failed terminal sync proves dispatch/monitoring, not successful replication; fix the destination/source issue and obtain authorization before retrying.

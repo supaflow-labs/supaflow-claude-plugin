@@ -1,7 +1,7 @@
 {
   "name": "supaflow",
   "metadata": {
-    "description": "Supaflow plugins: hosted MCP workflows and Claude Code local CLI capabilities"
+    "description": "Plugins from Supaflow Data for hosted workflows in Claude and local CLI workflows in Claude Code."
   },
   "owner": {
     "name": "Supaflow, LLC",
@@ -10,14 +10,14 @@
   "plugins": [
     {
       "name": "supaflow",
-      "description": "Build, run, and troubleshoot data pipelines and dbt Core™ models through the hosted Supaflow MCP connection. Build Python connectors and manage private Docker agents when the target host and CLI are accessible.",
+      "description": "Build and troubleshoot data pipelines in Claude with Supaflow Data. Schedule syncs, test dbt Core™ models, and run pipelines on your own infrastructure with a private agent. Use a local shell and the Supaflow CLI to build Python connectors or manage agents.",
       "category": "productivity",
       "source": "./plugins/supaflow",
       "homepage": "https://www.supa-flow.io/agentic-data-pipelines/claude-plugin"
     },
     {
       "name": "supaflow-code",
-      "description": "Claude Code workflows for pipelines, dbt Core™ models, Python connectors, and private agents with the local Supaflow CLI and CLI-backed MCP tools. Install from GitHub with Node.js 20+ and Supaflow CLI 0.13.0+.",
+      "description": "Use Supaflow Code from Supaflow Data to manage pipelines, dbt Core™ models, Python connectors, and private agents in Claude Code. Install from GitHub with Node.js 20+, Supaflow CLI 0.13.0+, and Python 3 for the setup hook.",
       "category": "development",
       "source": "./plugins/supaflow-code",
       "homepage": "https://www.supa-flow.io"

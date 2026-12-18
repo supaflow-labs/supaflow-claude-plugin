@@ -32,6 +32,6 @@ For headless use or an explicit choice, the user can configure `SUPAFLOW_API_KEY
 
 ## API access
 
-An organization administrator or personal-account owner must select the intended account in [Settings > API Keys](https://app.supa-flow.io/settings/api-keys), open **Permissions** and enable **Enable API access**. For browser login select **Supaflow CLI** under **OAuth applications**. For key-based access select **Allow API keys** and create the key in **Keys** after saving. Click **Save changes**, review and **Save access settings**. Access is off by default, including for administrators.
+An organization administrator or personal-account owner must select the intended account and open [Settings > Admin > API Access](https://app.supa-flow.io/settings/api-access). Check **Enable API access**. For browser login, select **Supaflow CLI** under **OAuth applications**. For key-based access, select **Allow API keys** instead. Click **Save API Access Changes**, review the permissions, then click **Save access settings**. Create keys only in [Settings > API Keys](https://app.supa-flow.io/settings/api-keys) after saving. Access is off by default, including for administrators.
 
 On denial, have the user or administrator check the account and [saved permissions](https://www.supa-flow.io/docs/settings/api-keys#enable-api-access-first). Never change access settings automatically. Hosted Claude access is separate. Existing agent identities and dashboard OTP enrollment or recovery are independent of these flags.

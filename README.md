@@ -4,13 +4,13 @@ This marketplace offers two plugins from [Supaflow Data](https://www.supa-flow.i
 
 | Package | Installable name | Intended use | Execution surface |
 | --- | --- | --- | --- |
-| [Supaflow](plugins/supaflow/README.md) | `supaflow` | Public marketplace submission; Claude web, Desktop chat, Cowork, and hosted workflows in Claude Code | Production HTTP MCP with OAuth plus optional connector and agent skills for CLI-capable sessions |
+| [Supaflow Data](plugins/supaflow/README.md) | `supaflow` | Public marketplace submission; Claude web, Desktop chat, Cowork, and hosted workflows in Claude Code | Production HTTP MCP with OAuth plus optional connector and agent skills for CLI-capable sessions |
 | [Supaflow Code](plugins/supaflow-code/README.md) | `supaflow-code` | GitHub installs in Claude Code with a local shell | Local CLI-backed stdio MCP, CLI commands, and private-agent lifecycle support |
 
 ## Install from GitHub in Claude Code
 
-- **Supaflow** — Follow the [Claude setup guide](https://www.supa-flow.io/agentic-data-pipelines/claude-plugin) and [enable Claude under OAuth applications](https://www.supa-flow.io/docs/settings/api-keys#enable-api-access-first). The hosted package includes read-only onboarding through a natural-language setup request or `/supaflow:setup` where slash commands are supported.
-- **Supaflow Code** — In a local Claude Code session with Node.js 20+, [install and authenticate Supaflow CLI 0.13.0 or newer](plugins/supaflow-code/README.md#local-prerequisites). The local MCP server uses the CLI’s credentials.
+- **Supaflow Data** — Follow the [Claude setup guide](https://www.supa-flow.io/agentic-data-pipelines/claude-plugin) and [enable Claude under OAuth applications](https://www.supa-flow.io/docs/settings/api-keys#enable-api-access-first). The hosted package includes read-only onboarding through a natural-language setup request or `/supaflow:setup` where slash commands are supported.
+- **Supaflow Code** — In a local Claude Code session with Node.js 20+ and Python 3, [install and authenticate Supaflow CLI 0.13.0 or newer](plugins/supaflow-code/README.md#local-prerequisites). The local MCP server uses the CLI’s credentials.
 
 Register the repository as a marketplace, then install the desired edition by its full ID:
 
@@ -21,7 +21,7 @@ claude plugin install supaflow-code@supaflow
 
 For MCP-only workflows in Claude Code, choose `supaflow@supaflow` instead. Installing the repository's marketplace does not install both plugins. These commands fetch the published GitHub revision, not uncommitted local changes.
 
-For Claude web, Desktop chat, and Cowork, use the **Supaflow** package. Add a published marketplace through **Customize > Plugins > Add > Add marketplace**, or upload only the `plugins/supaflow` folder as a ZIP for a private test. Open the plugin's **Connectors** tab, add/connect Supaflow, and complete OAuth for the intended account/workspace. Adding a plugin alone does not authenticate its connector. The public directory listing requires a separate submission and approval; this restructuring does not publish either package.
+For Claude web, Desktop chat, and Cowork, use the **Supaflow Data** package. Add a published marketplace through **Customize > Plugins > Add > Add marketplace**, or upload only the `plugins/supaflow` folder as a ZIP for a private test. Find **supaflow** under **Overview → Connectors**, choose **Connect** and complete OAuth for the intended account. Adding a plugin alone does not authenticate its connector. The public directory listing requires a separate submission and approval; this restructuring does not publish either package.
 
 ## Layout
 
