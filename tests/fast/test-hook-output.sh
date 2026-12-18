@@ -20,7 +20,11 @@ run_hook_with_mocks() {
     # Skip Homebrew PATH injection so removing a mock truly simulates missing command
     export _SUPAFLOW_HOOK_TEST=1
     local output
-    output=$(bash "$PLUGIN_ROOT/hooks/check-setup.sh" 2>/dev/null || true)
+    # Execute the configured command with an install path that contains spaces.
+    local hook_command
+    hook_command=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["hooks"]["SessionStart"][0]["hooks"][0]["command"])' "$PLUGIN_ROOT/hooks/hooks.json")
+    ln -s "$PLUGIN_ROOT" "$mock_dir/Plugin With Spaces"
+    output=$(CLAUDE_PLUGIN_ROOT="$mock_dir/Plugin With Spaces" bash -c "$hook_command")
     unset _SUPAFLOW_HOOK_TEST
     export PATH="$ORIGINAL_PATH"
     rm -rf "$mock_dir"

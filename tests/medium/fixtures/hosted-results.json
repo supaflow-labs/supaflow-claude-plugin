@@ -3,6 +3,7 @@
     "authenticated": true,
     "user_id": "user_fixture_reviewer",
     "organization_id": null,
+    "organization_name": null,
     "workspaces": [{"id": "00000000-0000-4000-8000-000000000001", "name": "Fixture workspace"}]
   },
   "datasources_list": {

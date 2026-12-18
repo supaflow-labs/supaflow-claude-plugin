@@ -55,7 +55,9 @@ If the local MCP server is unavailable, the setup gate can route to local CLI co
 
 Use `build-supaflow-connector` for standalone Python source and structured destination development with a compatible CLI. When deployment is also requested, `manage-supaflow-agent` checks the intended host, container and artifact compatibility before deployment.
 
-The `supaflow-agents` skill manages local enrollment, status, logs, upgrade, stop, and removal through the existing CLI/local MCP capabilities. Enrollment approval changes tenant job routing; never activate an agent without an explicit request. Upgrade stops and replaces a container, and purging an identity volume requires explicit confirmation.
+Use `supaflow auth status --verify` to check the organization name and ID and access to the selected workspace. Plain status reads local configuration. If the installed CLI lacks verified identity or purge checks, update it and reopen the local MCP session before using those features.
+
+The `manage-supaflow-agent` skill manages local enrollment, status, logs, upgrade, stop, and removal. Enrollment approval changes tenant job routing. Never activate an agent without an explicit request. For lifecycle changes, review the named container and impact, then confirm in a separate reply. Removal keeps the identity volume. Purge requires verified deactivation, key dependency checks and separate confirmation of identity loss.
 
 Command `allowed-tools` fields preapprove matching local tools during invocation; they are not a restriction on available tools or a bypass for destructive-action confirmation or managed permissions. Local setup and mutation safeguards still apply.
 

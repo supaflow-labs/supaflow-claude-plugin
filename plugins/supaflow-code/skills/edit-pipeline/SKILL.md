@@ -9,19 +9,7 @@ argument-hint: "[pipeline-name]"
 
 ## Step 1: Setup Check
 
-**Run the setup gate first** (`skills/using-supaflow/setup-preamble.md`, injected at session start) -- it is BLOCKING and owns all setup policy. This command preapproves `Bash(supaflow *)`, but does not authorize installing the CLI; if any prerequisite is unmet, STOP and surface the exact fix, and do NOT proceed.
-
-```bash
-supaflow auth status --json | python3 -c "
-import sys,json; d=json.load(sys.stdin)
-if 'error' in d: print('ERROR: ' + d['error']['message']); sys.exit(1)
-if not d.get('authenticated'): print('NOT AUTHENTICATED. Run: supaflow auth login'); sys.exit(1)
-if not d.get('workspace_id'): print('NO WORKSPACE SELECTED. Run: supaflow workspaces select'); sys.exit(1)
-print(f\"OK | workspace={d['workspace_name']} ({d['workspace_id']})\")
-"
-```
-
-If exit code is non-zero: STOP. Tell the user exactly what failed. Do NOT proceed.
+Follow the [local setup gate](../using-supaflow/setup-preamble.md).
 
 ## Step 2: Identify the Pipeline
 

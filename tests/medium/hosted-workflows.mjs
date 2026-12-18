@@ -8,6 +8,7 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(dir, '../../plugins/supaflow');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 const entry = read('skills/using-supaflow/SKILL.md');
+const setup = read('skills/setup/SKILL.md');
 const safe = read('skills/using-supaflow/safety.md');
 const contracts = read('skills/using-supaflow/response-contracts.md');
 const pipelines = read('skills/supaflow-pipelines/SKILL.md');
@@ -29,13 +30,17 @@ function terminalStates(source) {
 }
 
 console.log('Testing hosted workflow instructions and synthetic contract fixtures...');
-contains('identity is checked before using resources', entry, /auth_status[\s\S]*user_id[\s\S]*organization_id/);
-contains('personal tenant null organization is valid', entry, /null `organization_id` is valid/);
-contains('workspace choice is explicit', entry, /otherwise ask the user to choose/);
-contains('all scoped calls pass a workspace ID', entry, /workspace_id` explicitly on every workspace-scoped call/);
-contains('host-prefixed names are resolved, not assumed', entry, /actual names exposed by the host/);
-contains('reconnect invalidates previous identity/workspace assumptions', entry, /After reconnecting or changing accounts, rerun this gate/);
-contains('no hosted selected-workspace mutation', entry, /no hosted `workspaces_select` operation/);
+contains('setup identifies the connected account', setup, /auth_status[\s\S]*user_id[\s\S]*organization_name[\s\S]*organization_id/);
+contains('a null organization ID identifies a personal account', setup,
+  /null organization ID[^.]*personal account/i);
+contains('workspace choice is explicit', entry, /ask the user to choose and stop/);
+contains('all scoped calls pass a workspace ID', entry, /workspace_id` explicitly on every scoped call/);
+contains('host-prefixed names are resolved', entry, /actual tool names.*host prefix/);
+contains('reconnect invalidates previous identity/workspace assumptions', entry, /reconnecting or changing accounts, discard cached IDs/);
+check('hosted workspace selection is never a local mutation', () => {
+  assert.match(entry, /no implicit selected workspace/);
+  assert.doesNotMatch(entry + setup, /\bworkspaces_select\b/);
+});
 contains('host approvals are not packaged grants', entry, /Do not change the host's tool permissions/);
 contains('local agent lifecycle stays outside hosted', entry, /hosted server cannot install, start, stop, upgrade/);
 for (const skill of ['manage-supaflow-agent', 'build-supaflow-connector']) {
@@ -72,7 +77,12 @@ contains('creation requires live verification, not invented verification wrapper
 contains('saved config is not guessed from init', contracts, /Do not call `pipelines_init` to pretend/);
 contains('sparse schema pages cannot terminate early', contracts, /while `has_more` is true, even if `objects` is empty or shorter than limit/);
 contains('schema offsets advance by raw page size', contracts, /Advance offset by limit/);
-contains('cursor inventory mode is capability checked', contracts, /loaded .*schema advertises `sort` and `after_id`/);
+check('inventory cursors require schema support and advance by the last returned ID', () => {
+  const inventory = contracts.split('\n').find(line => line.includes('`after_id`'));
+  assert(inventory, 'missing cursor instructions');
+  assert.match(inventory, /when the loaded .*`datasources_list`.*`pipelines_list`.*schema supports/i);
+  assert.match(inventory, /`sort: "id"`.*last returned ID.*`after_id`.*empty page/i);
+});
 contains('ordinary sync never full-resyncs or resets', pipelines, /full_resync: false`.*reset_target: false/);
 contains('full resync or reset is not automatic recovery', pipelines, /Never turn these flags on as an automatic failure-recovery step/);
 
@@ -115,10 +125,12 @@ contains('response reference documents the trigger and history wrappers', contra
 
 check('fixture: personal identity and datasource/project linkage', () => {
   assert.equal(fixture.auth_status.organization_id, null);
+  assert.equal(fixture.auth_status.organization_name, null);
   assert.equal(fixture.datasources_list.total, fixture.datasources_list.datasources.length);
   assert.equal(fixture.projects_list.projects[0].destinationDatasourceId,
     fixture.datasources_list.datasources[1].id);
   assert(contracts.includes('organization_id'));
+  assert(contracts.includes('organization_name'));
   assert(contracts.includes('destinationDatasourceId'));
 });
 check('fixture: hosted inventory is not the CLI data/nested contract', () => {
