@@ -10,7 +10,7 @@ This marketplace offers two plugins from [Supaflow Data](https://www.supa-flow.i
 ## Install from GitHub in Claude Code
 
 - **Supaflow** — Follow the [Claude setup guide](https://www.supa-flow.io/agentic-data-pipelines/claude-plugin) and [enable Claude under OAuth applications](https://www.supa-flow.io/docs/settings/api-keys#enable-api-access-first). The hosted package includes read-only onboarding through a natural-language setup request or `/supaflow:setup` where slash commands are supported.
-- **Supaflow Code** — In a local Claude Code session, [install and authenticate the Supaflow CLI](https://www.supa-flow.io/docs/cli). The local MCP server uses the CLI’s credentials.
+- **Supaflow Code** — In a local Claude Code session with Node.js 20+, [install and authenticate Supaflow CLI 0.13.0 or newer](plugins/supaflow-code/README.md#local-prerequisites). The local MCP server uses the CLI’s credentials.
 
 Register the repository as a marketplace, then install the desired edition by its full ID:
 

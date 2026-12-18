@@ -14,7 +14,14 @@ if [ -z "${_SUPAFLOW_HOOK_TEST:-}" ]; then
   fi
 fi
 
-MIN_CLI_VERSION="0.11.0"
+MIN_NODE_VERSION="20.0.0"
+MIN_CLI_VERSION="0.13.0"
+
+version_at_least() {
+  local actual="$1" minimum="$2"
+  [[ "$actual" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] &&
+    [ "$(printf '%s\n' "$minimum" "$actual" | sort -V | head -n1)" = "$minimum" ]
+}
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PLUGIN_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -31,24 +38,20 @@ warnings=()
 
 # 1. Check Node.js
 if ! command -v node &>/dev/null; then
-  warnings+=("[SETUP:CLI] Node.js is not installed (need v18+). Resolve via the CLI gate above before using the terminal CLI path.")
-else
-  node_major=$(node --version 2>/dev/null | sed 's/v\([0-9]*\).*/\1/')
-  if [ "${node_major:-0}" -lt 18 ]; then
-    warnings+=("[SETUP:CLI] Node.js $(node --version) is too old (need v18+). Resolve via the CLI gate above before using the terminal CLI path.")
-  fi
+  warnings+=("[SETUP:CLI] Node.js is not installed (need v${MIN_NODE_VERSION}+). Resolve via the CLI gate above before using the terminal CLI path.")
+elif ! node_version=$(node --version 2>/dev/null) || ! version_at_least "${node_version#v}" "$MIN_NODE_VERSION"; then
+  warnings+=("[SETUP:CLI] Cannot verify Node.js v${MIN_NODE_VERSION}+. Resolve via the CLI gate above before using the terminal CLI path.")
 fi
 
 # 2. Check supaflow CLI
 if ! command -v supaflow &>/dev/null; then
   warnings+=("[SETUP:CLI] The Supaflow CLI is not installed. Resolve via the CLI gate above (offer to install, run only on confirmation) before using the terminal CLI path.")
-else
-  cli_version=$(supaflow --version 2>/dev/null || echo "0.0.0")
-  if ! [[ "$cli_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || [ "$(printf '%s\n' "$MIN_CLI_VERSION" "$cli_version" | sort -V | head -n1)" != "$MIN_CLI_VERSION" ]; then
-    warnings+=("[SETUP:CLI] The Supaflow CLI v${cli_version} is outdated (requires v${MIN_CLI_VERSION}+). Resolve via the CLI gate above (offer to upgrade, run only on confirmation) before using the terminal CLI path.")
-  fi
+elif ! cli_version=$(supaflow --version 2>/dev/null) || ! version_at_least "$cli_version" "$MIN_CLI_VERSION"; then
+  warnings+=("[SETUP:CLI] The Supaflow CLI is outdated or its version is unavailable (requires v${MIN_CLI_VERSION}+). Offer to upgrade only with confirmation.")
+fi
 
-  # 3. Check auth and workspace
+# 3. Check auth and workspace only with a supported Node.js and CLI.
+if [ ${#warnings[@]} -eq 0 ]; then
   auth_output=$(supaflow auth status --json 2>/dev/null || echo '{}')
   authenticated=$(echo "$auth_output" | grep -o '"authenticated"[[:space:]]*:[[:space:]]*true' || true)
   if [ -z "$authenticated" ]; then

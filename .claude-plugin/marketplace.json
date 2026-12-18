@@ -17,7 +17,7 @@
     },
     {
       "name": "supaflow-code",
-      "description": "Claude Code workflows for pipelines, dbt Core™ models, Python connectors, and private agents with the local Supaflow CLI and CLI-backed MCP tools. Install from GitHub with Supaflow CLI 0.11.0 or newer.",
+      "description": "Claude Code workflows for pipelines, dbt Core™ models, Python connectors, and private agents with the local Supaflow CLI and CLI-backed MCP tools. Install from GitHub with Node.js 20+ and Supaflow CLI 0.13.0+.",
       "category": "development",
       "source": "./plugins/supaflow-code",
       "homepage": "https://www.supa-flow.io"
