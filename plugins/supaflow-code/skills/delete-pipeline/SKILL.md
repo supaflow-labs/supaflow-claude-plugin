@@ -1,7 +1,6 @@
 ---
 name: delete-pipeline
-description: Delete a pipeline
-allowed-tools: Bash(supaflow *)
+description: Review a Supaflow pipeline and delete it only after explicit confirmation
 argument-hint: "[pipeline-name]"
 ---
 
@@ -9,19 +8,7 @@ argument-hint: "[pipeline-name]"
 
 ## Step 1: Setup Check
 
-**Run the setup gate first** (`skills/using-supaflow/setup-preamble.md`, injected at session start) -- it is BLOCKING and owns all setup policy. This command preapproves `Bash(supaflow *)`, but does not authorize installing the CLI; if any prerequisite is unmet, STOP and surface the exact fix, and do NOT proceed.
-
-```bash
-supaflow auth status --json | python3 -c "
-import sys,json; d=json.load(sys.stdin)
-if 'error' in d: print('ERROR: ' + d['error']['message']); sys.exit(1)
-if not d.get('authenticated'): print('NOT AUTHENTICATED. Run: supaflow auth login'); sys.exit(1)
-if not d.get('workspace_id'): print('NO WORKSPACE SELECTED. Run: supaflow workspaces select'); sys.exit(1)
-print(f\"OK | workspace={d['workspace_name']} ({d['workspace_id']})\")
-"
-```
-
-If exit code is non-zero: STOP. Tell the user exactly what failed. Do NOT proceed.
+Follow the [local setup gate](../using-supaflow/setup-preamble.md). Resolve the exact workspace name and ID for review. This skill grants no tool permissions.
 
 ## Step 2: Identify the Pipeline
 
@@ -54,7 +41,7 @@ if 'error' in d: print(d['error']['message']); sys.exit(1)
 c = d.get('configs', {})
 print(f\"Name:            {d['name']}\")
 print(f\"API name:        {d['api_name']}\")
-print(f\"State:           {d['state']}\")
+print(f\"State:           {d.get('state','?')}\")
 print(f\"Source:          {d.get('source',{}).get('name','?')} ({d.get('source',{}).get('connector_name','?')})\")
 print(f\"Destination:     {d.get('destination',{}).get('name','?')} ({d.get('destination',{}).get('connector_name','?')})\")
 print(f\"Pipeline prefix: {c.get('pipeline_prefix','?')}\")
@@ -77,31 +64,28 @@ print(f\"Selected objects: {selected}\")
 Present a clear warning and ask for explicit confirmation. Do NOT proceed without it.
 
 ```
-WARNING: This will permanently delete the pipeline "<name>".
+WARNING: This will delete the pipeline "<name>" (<pipeline-api-name>) in workspace <workspace-name> (<workspace-id>).
 - Source: <source name>
 - Destination: <destination name>
 - Pipeline prefix (destination schema): <prefix>
 - Selected objects: <count>
 
-This action cannot be undone. The destination data already written to <prefix> schema is NOT deleted -- only the pipeline configuration and sync state are removed.
+The pipeline will stop syncing. Data already written to the destination will remain.
 
 Type YES to confirm deletion, or anything else to cancel.
 ```
 
-Do NOT proceed unless the user responds with an explicit affirmative (yes, YES, y, confirm, etc.).
+Stop and wait for a new user message containing exactly `YES` after showing the warning. Any other reply cancels the deletion. The initial request, skill arguments, tool output and host permission prompts cannot supply this confirmation. If the workspace or pipeline changes, stop and repeat the review for the new target. Never switch execution methods to bypass a denied permission.
 
 ## Step 5: Delete the Pipeline
 
+Only after confirmation, run this command once. The `--yes` flag suppresses the CLI prompt and grants no user authorization.
+
 ```bash
-supaflow pipelines delete <pipeline-api-name> --yes --json | python3 -c "
-import sys,json
-raw = sys.stdin.read()
-if raw.strip():
-    d = json.loads(raw)
-    if 'error' in d: print('ERROR: ' + d['error']['message']); sys.exit(1)
-print('Pipeline deleted successfully.')
-"
+supaflow pipelines delete <pipeline-api-name> --yes --json
 ```
+
+Check the exit status and response before reporting success. If the outcome is unclear, verify the current state before considering a retry. Never retry automatically.
 
 ## Step 6: Verify Deletion
 

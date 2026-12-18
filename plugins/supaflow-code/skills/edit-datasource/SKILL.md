@@ -11,19 +11,7 @@ You are helping the user edit an existing Supaflow datasource. Follow these step
 
 ## Step 1: Setup Check
 
-**Run the setup gate first** (`skills/using-supaflow/setup-preamble.md`, injected at session start) -- it is BLOCKING and owns all setup policy. This command does not preapprove `npm` and does not authorize installing the CLI; if any prerequisite is unmet, STOP and surface the exact fix, and do NOT proceed.
-
-```bash
-supaflow auth status --json | python3 -c "
-import sys,json; d=json.load(sys.stdin)
-if 'error' in d: print('ERROR: ' + d['error']['message']); sys.exit(1)
-if not d.get('authenticated'): print('Not authenticated. Run: supaflow auth login'); sys.exit(1)
-if not d.get('workspace_id'): print('No workspace selected. Run: supaflow workspaces select'); sys.exit(1)
-print(f\"Authenticated | Workspace: {d.get('workspace_name','unknown')} ({d.get('workspace_id','')})\")
-"
-```
-
-If authentication or workspace check fails: STOP. Tell the user to run `supaflow auth login` and/or `supaflow workspaces select`, then retry the command.
+Follow the [local setup gate](../using-supaflow/setup-preamble.md).
 
 ## Step 2: Resolve the Datasource
 

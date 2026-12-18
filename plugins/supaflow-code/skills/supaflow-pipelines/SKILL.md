@@ -397,9 +397,7 @@ supaflow pipelines get <identifier> --json
 
 ## Deletion
 
-# Confirm the exact pipeline and deletion impact with the user first.
-supaflow pipelines delete <identifier> --yes --json
-```
+Follow the [pipeline deletion skill](../delete-pipeline/SKILL.md). Show the workspace, pipeline and impact, then wait for a new user message containing exactly `YES` before deleting.
 
 ## Identifier Resolution
 

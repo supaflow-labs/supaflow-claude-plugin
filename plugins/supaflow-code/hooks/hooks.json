@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/check-setup.sh",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/check-setup.sh\"",
             "timeout": 15
           }
         ]

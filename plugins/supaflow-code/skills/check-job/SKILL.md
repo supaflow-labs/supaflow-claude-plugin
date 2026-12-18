@@ -13,20 +13,7 @@ For a CLI usage question, use local `--help` and return the syntax. The steps be
 
 ## Setup Check
 
-**Run the setup gate first** (`skills/using-supaflow/setup-preamble.md`, injected at session start) -- it is BLOCKING and owns all setup policy. This command preapproves `Bash(supaflow *)`, but does not authorize installing the CLI; if any prerequisite is unmet, STOP and surface the exact fix, and do NOT proceed.
-
-```bash
-supaflow auth status --json | python3 -c "
-import sys, json
-d = json.load(sys.stdin)
-if 'error' in d: print('ERROR: ' + d['error']['message']); sys.exit(1)
-if not d.get('authenticated'): print('NOT AUTHENTICATED: run supaflow auth login in your own terminal (do not paste credentials into chat)'); sys.exit(1)
-if not d.get('workspace_id'): print('NO WORKSPACE: Run supaflow workspaces select <name>'); sys.exit(1)
-print('OK: authenticated as workspace ' + str(d.get('workspace_name', d['workspace_id'])))
-"
-```
-
-If the check fails, STOP. Tell the user exactly what to fix (authentication or workspace selection). Do NOT attempt to install npm packages or run any commands other than `supaflow *`.
+Follow the [local setup gate](../using-supaflow/setup-preamble.md). If setup fails, stop and explain the fix without installing or changing anything.
 
 ## Input Resolution
 

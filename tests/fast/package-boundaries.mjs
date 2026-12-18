@@ -127,8 +127,13 @@ for (const entry of marketplace.plugins) {
         }
         assert.match(text(file), /workspace_id/);
       } else {
-        assert.match(fm, /^allowed-tools: .*Bash\(supaflow \*\)/m);
+        if (task === 'delete-pipeline') {
+          assert.doesNotMatch(fm, /^allowed-tools:/m);
+        } else {
+          assert.match(fm, /^allowed-tools: .*Bash\(supaflow \*\)/m);
+        }
         assert.match(text(file), /setup-preamble\.md/);
+        assert.doesNotMatch(text(file), /supaflow auth status --json/, 'use the shared local setup gate');
       }
     });
   }
@@ -142,19 +147,18 @@ for (const entry of marketplace.plugins) {
       : { command: 'supaflow', args: ['mcp'] });
   });
   if (entry.name === 'supaflow') {
-    check('hosted: setup skill routes to a bundled onboarding skill without OpenAI-only wiring', () => {
+    check('hosted: setup provides read-only onboarding without OpenAI-only wiring', () => {
       assert.equal(entry.homepage, manifest.homepage);
       assert.equal(manifest.onboardingSkill, undefined);
       assert.equal(manifest.extensions, undefined);
-      const command = text(path.join(root, 'skills/setup/SKILL.md'));
-      const targets = [...command.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)].map((match) => match[1]);
-      assert(targets.some((target) => path.resolve(root, 'skills/setup', target)
-        === path.join(root, 'skills/supaflow-setup/SKILL.md')));
-      assert(fs.existsSync(path.join(root, 'skills/supaflow-setup/SKILL.md')));
-      assert.match(command, /read-only/);
-    });
-    check('hosted: setup routes local requests to the bundled skills', () => {
-      const setup = text(path.join(root, 'skills/supaflow-setup/SKILL.md'));
+      const setup = text(path.join(root, 'skills/setup/SKILL.md'));
+      assert(!fs.existsSync(path.join(root, 'skills/supaflow-setup')));
+      assert.match(setup, /^argument-hint: "\[workspace-name\]"$/m);
+      assert.match(setup, /read-only/);
+      for (const field of ['auth_status', 'workspaces_list', 'workspace_id', 'datasources_list']) {
+        assert(setup.includes('`' + field + '`'), 'missing onboarding contract ' + field);
+      }
+      assert(text(path.join(root, 'skills/using-supaflow/SKILL.md')).includes('(../setup/SKILL.md)'));
       for (const skill of ['manage-supaflow-agent', 'build-supaflow-connector']) {
         assert(setup.includes(`(../${skill}/SKILL.md)`), `missing setup route to ${skill}`);
       }
@@ -207,17 +211,37 @@ for (const entry of marketplace.plugins) {
       assert(!/client_secret|client_id|redirect_uri|callback|bearer|headers|env/i.test(JSON.stringify(mcp)));
     });
   } else {
+    check('Code: workflow lookups use shared workspace guidance', () => {
+      const workflows = text(path.join(root, 'skills/using-supaflow/mcp-workflows.md'));
+      assert.doesNotMatch(workflows, /mcp__supaflow__auth_status/);
+    });
+    check('Code: standalone icon matches the hosted logo', () => {
+      assert.equal(manifest.icon, '.claude-plugin/icon.png');
+      assert.deepEqual(fs.readFileSync(path.join(root, manifest.icon)),
+        fs.readFileSync(path.join(repo, 'plugins/supaflow/.claude-plugin/icon.png')));
+    });
+    check('Code: pipeline deletion requires a fresh exact confirmation on both transports', () => {
+      const cli = text(path.join(root, 'skills/delete-pipeline/SKILL.md'));
+      const mcp = text(path.join(root, 'skills/using-supaflow/mcp-safe-executor.md'));
+      const confirmation = 'new user message containing exactly `YES`';
+      assert.match(cli, /<pipeline-api-name>.*<workspace-id>/);
+      assert(cli.includes(confirmation));
+      assert(cli.indexOf(confirmation) < cli.indexOf('supaflow pipelines delete'));
+      assert.match(cli, /Any other reply cancels/);
+      assert.doesNotMatch(cli, /yes, YES, y|explicit affirmative/);
+      assert(mcp.split('\n').some(line => line.includes('mcp__supaflow__pipelines_delete') && line.includes(confirmation)));
+    });
     check('Code: local hook and agent support retained', () => {
       const hooks = json(path.join(root, 'hooks/hooks.json'));
       assert.equal(hooks.hooks.SessionStart[0].hooks[0].command,
-        'bash ${CLAUDE_PLUGIN_ROOT}/hooks/check-setup.sh');
+        'bash "${CLAUDE_PLUGIN_ROOT}/hooks/check-setup.sh"');
       assert(fs.existsSync(path.join(root, 'hooks/check-setup.sh')));
-      assert(fs.existsSync(path.join(root, 'skills/supaflow-agents/SKILL.md')));
+      assert(!fs.existsSync(path.join(root, 'skills/supaflow-agents')));
+      assert(fs.existsSync(path.join(root, 'skills/manage-supaflow-agent/local-mcp.md')));
       for (const name of ['build-supaflow-connector', 'manage-supaflow-agent']) {
         const skill = path.join('skills', name, 'SKILL.md');
         assert.deepEqual(fs.readFileSync(path.join(root, skill)), fs.readFileSync(path.join(repo, 'plugins/supaflow', skill)));
       }
-      assert.match(text(path.join(root, 'skills/supaflow-agents/SKILL.md')), /\.\.\/manage-supaflow-agent\/SKILL\.md/);
       assert.match(text(path.join(root, 'skills/using-supaflow/setup-preamble.md')),
         /supported only in Claude Code with a local shell/);
     });

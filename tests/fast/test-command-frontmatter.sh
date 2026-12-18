@@ -24,15 +24,16 @@ for cmd_file in "$PLUGIN_ROOT/skills"/*/SKILL.md; do
     desc_check=$([ -n "$desc_val" ] && echo "has_description" || echo "no_description")
     assert_contains "$desc_check" "^has_description$" "$cmd_name has description field"
 
-    tools_val=$(get_frontmatter_field "$cmd_file" "allowed-tools")
-    tools_check=$([ -n "$tools_val" ] && echo "has_allowed_tools" || echo "no_allowed_tools")
-    assert_contains "$tools_check" "^has_allowed_tools$" "$cmd_name has allowed-tools field"
-
     hint_val=$(get_frontmatter_field "$cmd_file" "argument-hint")
     hint_check=$([ -n "$hint_val" ] && echo "has_argument_hint" || echo "no_argument_hint")
     assert_contains "$hint_check" "^has_argument_hint$" "$cmd_name has argument-hint field"
 
-    assert_contains "$tools_val" "Bash(supaflow" "$cmd_name allowed-tools includes Bash(supaflow"
+    tools_val=$(get_frontmatter_field "$cmd_file" "allowed-tools" || true)
+    if [ "$cmd_name" = "delete-pipeline" ]; then
+        assert_file_not_contains "$cmd_file" "^allowed-tools:" "delete-pipeline grants no shell permissions"
+    else
+        assert_contains "$tools_val" "Bash(supaflow" "$cmd_name allowed-tools includes Bash(supaflow"
+    fi
 
     for forbidden in "${FORBIDDEN_TOOLS[@]}"; do
         assert_not_contains "$tools_val" "$forbidden" "$cmd_name allowed-tools does not include $forbidden"
