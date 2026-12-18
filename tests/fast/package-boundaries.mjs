@@ -63,11 +63,17 @@ for (const entry of marketplace.plugins) {
   const manifest = json(path.join(root, '.claude-plugin/plugin.json'));
   check(`${entry.name}: manifest identity, version and metadata`, () => {
     assert.equal(manifest.name, entry.name);
-    assert.equal(manifest.displayName, entry.name === 'supaflow' ? 'Supaflow' : 'Supaflow Code');
+    assert.equal(manifest.displayName, entry.name === 'supaflow' ? 'Supaflow Data' : 'Supaflow Code');
+    if (entry.name === 'supaflow') {
+      assert.equal(manifest.supportUrl, 'https://www.supa-flow.io/contact-us');
+      assert.equal(manifest.termsOfServiceUrl, 'https://www.supa-flow.io/legal/terms-of-use');
+    }
     assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
     const [major, minor] = manifest.version.split('.').map(Number);
     assert(major > 0 || minor >= 3, 'the split must advance the previous 0.2.x version');
     assert.equal(manifest.author.name, 'Supaflow, LLC');
+    assert.match(entry.description, /\bSupaflow Data\b/);
+    assert.match(manifest.description, /\bSupaflow Data\b/);
     assert(manifest.description.length > 40);
     const workflow = text(path.join(root, 'skills/using-supaflow/SKILL.md'));
     assert.match(workflow, /Before `dbt_git_discard`[^.]*explicit confirmation/);
@@ -85,6 +91,19 @@ for (const entry of marketplace.plugins) {
     const words = text(path.join(root, 'README.md')).replace(/```[\s\S]*?```/g, '').match(/\S+/g);
     assert(words.length >= 40);
     assert.equal(text(path.join(root, 'LICENSE')), text(path.join(repo, 'LICENSE')));
+  });
+  check(`${entry.name}: setup enables the intended OAuth client on the API Access page`, () => {
+    const hosted = entry.name === 'supaflow';
+    const setup = hosted ? 'skills/setup/SKILL.md' : 'skills/using-supaflow/setup-preamble.md';
+    for (const file of ['README.md', setup]) {
+      const guidance = text(path.join(root, file));
+      assert(guidance.includes('https://app.supa-flow.io/settings/api-access'), file);
+      assert(guidance.includes(hosted ? '**Claude**' : '**Supaflow CLI**'), file);
+      assert.match(guidance, /Enable API access[\s\S]*OAuth applications[\s\S]*Save API Access Changes[\s\S]*Save access settings/);
+      const keys = 'https://app.supa-flow.io/settings/api-keys';
+      if (hosted) assert(!guidance.includes(keys), file);
+      else assert(guidance.indexOf(keys) > guidance.indexOf('Save access settings'), file);
+    }
   });
   const tasks = entry.name === 'supaflow' ? [...commands, 'setup'] : commands;
   check(`${entry.name}: task skill inventory`, () => {
@@ -218,6 +237,9 @@ for (const entry of marketplace.plugins) {
         assert.match(source, /Supaflow CLI 0\.13\.0\b/);
       }
       assert(setup.includes('server/discover') && setup.includes('serverInfo.version'));
+      for (const source of [entry.description, manifest.description]) {
+        assert.match(source, /Python 3 for the setup hook/);
+      }
     });
     check('Code: workflow lookups use shared workspace guidance', () => {
       const workflows = text(path.join(root, 'skills/using-supaflow/mcp-workflows.md'));

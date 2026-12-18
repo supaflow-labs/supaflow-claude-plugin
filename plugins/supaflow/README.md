@@ -1,4 +1,4 @@
-# Supaflow
+# Supaflow Data
 
 Build and run data pipelines directly in Claude. Move data across SaaS apps, databases, data warehouses, and data lakes. Transform data using dbt Core™ models and sync data to your business apps with reverse ETL. Orchestrate pipelines, manage schedules, and troubleshoot issues—all through conversation.
 
@@ -6,7 +6,7 @@ Hosted workflows use OAuth and the Supaflow MCP service. Hosted access works in 
 
 ## Enable hosted access before connecting
 
-An organization administrator or personal-account owner must select the intended account in [Supaflow Settings > API Keys](https://app.supa-flow.io/settings/api-keys), open **Permissions**, check **Enable API access**, and select **Claude** under **OAuth applications**. Click **Save changes**, review the permissions, then **Save access settings** before connecting or retrying OAuth. API keys are not required. Access is off by default, including for administrators; a connected-account label alone does not prove tool access.
+An organization administrator or personal-account owner must select the intended account and open [Settings > Admin > API Access](https://app.supa-flow.io/settings/api-access). Check **Enable API access**. Under **OAuth applications**, select **Claude**. Click **Save API Access Changes**, review the permissions, then click **Save access settings**. Then connect or retry OAuth. Hosted workflows need no API key or local CLI. Access is off by default, including for administrators. Verify tool access even if the account is labeled connected.
 
 If access is denied, check the active Supaflow account and saved permissions before reconnecting. Do not automatically enable access, substitute CLI authentication, or request secrets in chat. See the [API access guide](https://www.supa-flow.io/docs/settings/api-keys#enable-api-access-first). Native agents and OTP enrollment/recovery are unaffected by these flags.
 
@@ -14,7 +14,7 @@ If access is denied, check the active Supaflow account and saved permissions bef
 
 You need a Supaflow account: [create one](https://app.supa-flow.io/sign-up) or [sign in](https://app.supa-flow.io/sign-in). See the [Claude setup guide](https://www.supa-flow.io/agentic-data-pipelines/claude-plugin) for the hosted and separate Code editions.
 
-1. Install **Supaflow** from its published listing/marketplace, or upload this plugin folder as a ZIP for private testing.
+1. Install **Supaflow Data** from its directory listing, or upload this plugin folder as a ZIP for private testing.
 
    In Claude Code 2.1.275 or later, you can install the hosted plugin with this slash command.
 
@@ -22,7 +22,7 @@ You need a Supaflow account: [create one](https://app.supa-flow.io/sign-up) or [
    /plugin install supaflow --marketplace supaflow-labs/supaflow-claude-plugin
    ```
 
-2. Open the plugin's **Connectors** tab and add/connect Supaflow.
+2. In Claude, open the installed plugin and look under **Overview → Connectors** for **supaflow**. Choose **Connect** if needed, or use **Finish setup** if offered.
 3. Complete OAuth for the intended Supaflow account. If password sign-in is needed and an email-code page appears, choose **Use another method** and then **Sign in with your password**. Enter credentials only in Supaflow's sign-in form, never in chat.
 4. Ask Claude to verify the authenticated identity and accessible workspaces. Choose a workspace if more than one matches your request.
 5. Ask **“Help me get started with Supaflow: check my workspace and connections, and explain what I need next.”** Where slash commands are supported, use `/supaflow:setup`. The bundled onboarding skill performs read-only checks and explains missing setup; it does not run automatically on installation or authorize changes. Configure missing source/destination credentials securely in the Supaflow dashboard before creating or running pipelines.
