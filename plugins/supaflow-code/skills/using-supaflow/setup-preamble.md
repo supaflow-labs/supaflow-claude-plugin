@@ -8,11 +8,11 @@ Use the installed command's `--help` and `supaflow --help` for syntax questions 
 
 The plugin's `.mcp.json` runs `supaflow mcp` locally and is not the installation path for Desktop chat. Do not treat hosted OAuth as proof of local access. Resolve actual tool names including any plugin prefix. For example, `mcp__supaflow__auth_status` refers to the CLI-backed server.
 
-Require CLI 0.11.0+ from the current SessionStart check, local handshake `serverInfo.version` or `supaflow --version`. Stop if unverified. Require the exact local capability, especially `agent_upgrade` and `jobs_cancel`. Missing tools may require a CLI upgrade and a fresh client session.
+Require Supaflow CLI 0.13.0+ for the selected interface. For stdio MCP, check `server/discover` metadata (`_meta["io.modelcontextprotocol/serverInfo"].version`), the legacy handshake (`serverInfo.version`) or the current SessionStart check. Stop if unverified. Require the exact local capability, especially `agent_upgrade` and `jobs_cancel`. Missing tools may require a CLI upgrade and a fresh client session.
 
 ## Terminal CLI gate
 
-If the local MCP server is unavailable, check `node --version` (18+) and `supaflow --version` (0.11.0+). Never auto-install Node. For a missing or outdated CLI, offer `npm install -g @getsupaflow/cli` and wait for explicit confirmation before running it. Recheck after installation. Neither SessionStart warnings nor tool permissions authorize dependency changes. Never restart user-managed services or start an offline agent as setup.
+For terminal commands verify Node.js 20+ and the CLI with `node --version` and `supaflow --version`. Never auto-install Node. For a missing or outdated CLI, offer `npm install -g "@getsupaflow/cli@>=0.13.0"` and wait for explicit confirmation before running it. Recheck after installation. Neither SessionStart warnings nor tool permissions authorize dependency changes. Never restart user-managed services or start an offline agent as setup.
 
 ## Workspace access
 

@@ -101,7 +101,7 @@ These skills contain background knowledge. Use them when you need connector deta
 - `supaflow-pipelines` -- pipeline setup, schema, and sync modes
 - `supaflow-jobs` -- look up job status, metrics, or logs, and safely cancel an active job
 - `supaflow-schedules` -- cron schedules and timezone handling
-- `manage-supaflow-agent` -- local Docker agent lifecycle (start/enroll, safe upgrade on CLI 0.11.0+, resume, approval rules, re-enrollment)
+- `manage-supaflow-agent` -- local Docker agent lifecycle (start/enroll, safe upgrade, resume, approval rules, re-enrollment)
 
 ## Author and test a dbt model
 

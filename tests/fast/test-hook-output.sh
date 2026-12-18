@@ -77,12 +77,24 @@ output=$(run_hook_with_mocks "$mock_dir")
 assert_contains "$output" "\[SETUP:CLI\]" "missing CLI: output contains CLI setup warning"
 assert_contains "$output" "not installed" "missing CLI: output contains 'not installed'"
 
-# Scenario 3: Old CLI version
+# Scenario 3: Fail closed before authentication on unsupported runtimes.
+export MOCK_AUTH_STATUS='{"authenticated":false}'
+for version in v19.9.9 v20.0.0-rc.1 invalid; do
+  mock_dir=$(create_mock_cli)
+  output=$(MOCK_NODE_VERSION="$version" run_hook_with_mocks "$mock_dir")
+  assert_contains "$output" "\[SETUP:CLI\].*Node.js v20.0.0+" "reject Node.js $version"
+  assert_not_contains "$output" "CLI is not authenticated" "skip auth for unsupported Node.js $version"
+done
+for version in 0.12.99 0.13.0-beta.1 invalid; do
+  mock_dir=$(create_mock_cli)
+  output=$(MOCK_CLI_VERSION="$version" run_hook_with_mocks "$mock_dir")
+  assert_contains "$output" "\[SETUP:CLI\].*requires v0.13.0+" "reject CLI $version"
+  assert_not_contains "$output" "CLI is not authenticated" "skip auth for unsupported CLI $version"
+done
+unset MOCK_AUTH_STATUS
 mock_dir=$(create_mock_cli)
-export MOCK_CLI_VERSION="0.10.0"
-output=$(run_hook_with_mocks "$mock_dir")
-unset MOCK_CLI_VERSION
-assert_contains "$output" "outdated" "old CLI version: output contains 'outdated'"
+output=$(MOCK_NODE_VERSION=v22.0.0 MOCK_CLI_VERSION=0.14.0 run_hook_with_mocks "$mock_dir")
+assert_not_contains "$output" "\[SETUP:CLI\]" "newer Node.js and CLI versions supported"
 
 # Scenario 4: Unauthenticated
 mock_dir=$(create_mock_cli)

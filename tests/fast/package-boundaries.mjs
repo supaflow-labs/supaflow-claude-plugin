@@ -211,6 +211,14 @@ for (const entry of marketplace.plugins) {
       assert(!/client_secret|client_id|redirect_uri|callback|bearer|headers|env/i.test(JSON.stringify(mcp)));
     });
   } else {
+    check('Code: installation and setup advertise the same minimums as the SessionStart check', () => {
+      const setup = text(path.join(root, 'skills/using-supaflow/setup-preamble.md'));
+      for (const source of [entry.description, manifest.description, text(path.join(root, 'README.md')), setup]) {
+        assert.match(source, /Node\.js 20\b/);
+        assert.match(source, /Supaflow CLI 0\.13\.0\b/);
+      }
+      assert(setup.includes('server/discover') && setup.includes('serverInfo.version'));
+    });
     check('Code: workflow lookups use shared workspace guidance', () => {
       const workflows = text(path.join(root, 'skills/using-supaflow/mcp-workflows.md'));
       assert.doesNotMatch(workflows, /mcp__supaflow__auth_status/);
