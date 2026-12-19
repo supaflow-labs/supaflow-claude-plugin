@@ -116,11 +116,17 @@ run_test_file() {
   # Parse pass/fail counts from output
   local passed=0
   local failed=0
+  local unit=assertions
   if echo "$output" | grep -q "^Results:"; then
     local results_line
     results_line="$(echo "$output" | grep "^Results:" | tail -n 1)"
     passed="$(echo "$results_line" | grep -oE '[0-9]+/[0-9]+ passed' | grep -oE '^[0-9]+')" || passed=0
     failed="$(echo "$results_line" | grep -oE '[0-9]+ failed' | grep -oE '^[0-9]+')" || failed=0
+  elif grep -Eq '^[^[:space:]]+ pass [0-9]+$' <<< "$output"; then
+    # Both Node test reporters summarize test cases, not individual assertions.
+    unit=tests
+    passed="$(awk '$2 == "pass" && $3 ~ /^[0-9]+$/ {n += $3} END {print n+0}' <<< "$output")"
+    failed="$(awk '$2 == "fail" && $3 ~ /^[0-9]+$/ {n += $3} END {print n+0}' <<< "$output")"
   fi
 
   if [[ $exit_code -ne 0 ]] || [[ "$failed" -gt 0 ]]; then
@@ -131,7 +137,7 @@ run_test_file() {
     TOTAL_FAILED=$((TOTAL_FAILED + 1))
     FAILED_TESTS+=("[${suite_name}] ${test_basename}")
   else
-    echo "  passed ($passed assertions)"
+    echo "  passed ($passed $unit)"
     TOTAL_PASSED=$((TOTAL_PASSED + 1))
   fi
 }

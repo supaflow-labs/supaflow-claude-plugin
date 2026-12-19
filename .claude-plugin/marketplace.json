@@ -1,7 +1,7 @@
 {
   "name": "supaflow",
   "metadata": {
-    "description": "Plugins from Supaflow Data for hosted workflows in Claude and local CLI workflows in Claude Code."
+    "description": "Hosted Supaflow workflows in Claude and local CLI workflows in Claude Code."
   },
   "owner": {
     "name": "Supaflow, LLC",
@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "supaflow",
-      "description": "Build and troubleshoot data pipelines in Claude with Supaflow Data. Schedule syncs, test dbt Core™ models, and run pipelines on your own infrastructure with a private agent. Use a local shell and the Supaflow CLI to build Python connectors or manage agents.",
+      "description": "Build and monitor Supaflow data pipelines in Claude. Check connections, schedule syncs, test dbt Core™ models and troubleshoot failed jobs in your selected workspace.",
       "category": "productivity",
       "source": "./plugins/supaflow",
       "homepage": "https://www.supa-flow.io/agentic-data-pipelines/claude-plugin"
