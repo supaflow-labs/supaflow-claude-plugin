@@ -53,6 +53,7 @@ check('root is a catalog, not a legacy installable plugin', () => {
 const commands = ['check-job', 'create-datasource', 'create-pipeline', 'create-schedule',
   'delete-pipeline', 'edit-datasource', 'edit-pipeline', 'explain-job-failure', 'sync-pipeline'];
 for (const entry of marketplace.plugins) {
+  const hosted = entry.name === 'supaflow';
   const root = path.resolve(repo, entry.source);
   check(`${entry.name}: source is a contained independent package`, () => {
     assert.equal(entry.source, `./plugins/${entry.name}`);
@@ -63,26 +64,23 @@ for (const entry of marketplace.plugins) {
   const manifest = json(path.join(root, '.claude-plugin/plugin.json'));
   check(`${entry.name}: manifest identity, version and metadata`, () => {
     assert.equal(manifest.name, entry.name);
-    assert.equal(manifest.displayName, entry.name === 'supaflow' ? 'Supaflow Data' : 'Supaflow Code');
-    if (entry.name === 'supaflow') {
-      assert.equal(manifest.supportUrl, 'https://www.supa-flow.io/contact-us');
-      assert.equal(manifest.termsOfServiceUrl, 'https://www.supa-flow.io/legal/terms-of-use');
-    }
+    assert.equal(manifest.displayName, hosted ? 'Supaflow' : 'Supaflow Code');
     assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
     const [major, minor] = manifest.version.split('.').map(Number);
     assert(major > 0 || minor >= 3, 'the split must advance the previous 0.2.x version');
     assert.equal(manifest.author.name, 'Supaflow, LLC');
-    assert.match(entry.description, /\bSupaflow Data\b/);
-    assert.match(manifest.description, /\bSupaflow Data\b/);
+    if (hosted) {
+      assert.equal(manifest.supportUrl, 'https://www.supa-flow.io/contact-us');
+      assert.equal(manifest.termsOfServiceUrl, 'https://www.supa-flow.io/legal/terms-of-use');
+      assert.equal(entry.description, manifest.description);
+      assert.equal(manifest.documentationUrl, manifest.homepage);
+    } else {
+      assert.match(entry.description, /\bSupaflow Data\b/);
+      assert.match(manifest.description, /\bSupaflow Data\b/);
+    }
     assert(manifest.description.length > 40);
-    const workflow = text(path.join(root, 'skills/using-supaflow/SKILL.md'));
-    assert.match(workflow, /Before `dbt_git_discard`[^.]*explicit confirmation/);
-    assert.match(workflow, /expected_working_blob_sha256/);
-    assert.match(workflow, /poll the returned `init_job_id`.*before listing or editing files/);
-    assert.match(workflow, /credentialGate\.selectedCredentialId/);
-    assert.match(workflow, /credentialGate\.compatibleAccounts\[\]\.id/);
     assert.equal(manifest.author.email, 'support@supa-flow.io');
-    assert.equal(manifest.homepage, entry.name === 'supaflow'
+    assert.equal(manifest.homepage, hosted
       ? 'https://www.supa-flow.io/agentic-data-pipelines/claude-plugin'
       : 'https://www.supa-flow.io/docs');
     assert.equal(manifest.license, 'MIT');
@@ -93,19 +91,22 @@ for (const entry of marketplace.plugins) {
     assert.equal(text(path.join(root, 'LICENSE')), text(path.join(repo, 'LICENSE')));
   });
   check(`${entry.name}: setup enables the intended OAuth client on the API Access page`, () => {
-    const hosted = entry.name === 'supaflow';
-    const setup = hosted ? 'skills/setup/SKILL.md' : 'skills/using-supaflow/setup-preamble.md';
+    const setup = hosted ? 'skills/supaflow-workflow/SKILL.md' : 'skills/using-supaflow/setup-preamble.md';
     for (const file of ['README.md', setup]) {
       const guidance = text(path.join(root, file));
-      assert(guidance.includes('https://app.supa-flow.io/settings/api-access'), file);
-      assert(guidance.includes(hosted ? '**Claude**' : '**Supaflow CLI**'), file);
-      assert.match(guidance, /Enable API access[\s\S]*OAuth applications[\s\S]*Save API Access Changes[\s\S]*Save access settings/);
-      const keys = 'https://app.supa-flow.io/settings/api-keys';
-      if (hosted) assert(!guidance.includes(keys), file);
-      else assert(guidance.indexOf(keys) > guidance.indexOf('Save access settings'), file);
+      if (hosted) {
+        assert.match(guidance, /Settings → Admin → API Access/);
+        assert.match(guidance, /Claude/);
+        assert.doesNotMatch(guidance, /settings\/api-keys/);
+      } else {
+        assert(guidance.includes('https://app.supa-flow.io/settings/api-access'), file);
+        assert(guidance.includes('**Supaflow CLI**'), file);
+        assert.match(guidance, /Enable API access[\s\S]*OAuth applications[\s\S]*Save API Access Changes[\s\S]*Save access settings/);
+        assert(guidance.indexOf('https://app.supa-flow.io/settings/api-keys') > guidance.indexOf('Save access settings'), file);
+      }
     }
   });
-  const tasks = entry.name === 'supaflow' ? [...commands, 'setup'] : commands;
+  const tasks = hosted ? [] : commands;
   check(`${entry.name}: task skill inventory`, () => {
     assert(!fs.existsSync(path.join(root, 'commands')));
     const actual = fs.readdirSync(path.join(root, 'skills')).filter(name =>
@@ -137,23 +138,13 @@ for (const entry of marketplace.plugins) {
       assert.match(fm, /^description: .+$/m);
       assert.match(fm, /^argument-hint: .+$/m);
       assert.doesNotMatch(fm, /^user-invocable:\s*false/m);
-      if (entry.name === 'supaflow') {
-        assert(!/^allowed-tools:/m.test(fm));
-        if (task === 'setup') return;
-        const domain = task.includes('job') ? 'jobs' : task.split('-').at(-1) + 's';
-        for (const target of ['using-supaflow/SKILL.md', 'using-supaflow/safety.md', 'supaflow-' + domain + '/SKILL.md']) {
-          assert(text(file).includes('(../' + target + ')'), task + ' must route to ' + target);
-        }
-        assert.match(text(file), /workspace_id/);
+      if (task === 'delete-pipeline') {
+        assert.doesNotMatch(fm, /^allowed-tools:/m);
       } else {
-        if (task === 'delete-pipeline') {
-          assert.doesNotMatch(fm, /^allowed-tools:/m);
-        } else {
-          assert.match(fm, /^allowed-tools: .*Bash\(supaflow \*\)/m);
-        }
-        assert.match(text(file), /setup-preamble\.md/);
-        assert.doesNotMatch(text(file), /supaflow auth status --json/, 'use the shared local setup gate');
+        assert.match(fm, /^allowed-tools: .*Bash\(supaflow \*\)/m);
       }
+      assert.match(text(file), /setup-preamble\.md/);
+      assert.doesNotMatch(text(file), /supaflow auth status --json/, 'use the shared local setup gate');
     });
   }
 
@@ -161,26 +152,25 @@ for (const entry of marketplace.plugins) {
   check(`${entry.name}: exact MCP execution boundary`, () => {
     assert.deepEqual(Object.keys(mcp), ['mcpServers']);
     assert.deepEqual(Object.keys(mcp.mcpServers), ['supaflow']);
-    assert.deepEqual(mcp.mcpServers.supaflow, entry.name === 'supaflow'
+    assert.deepEqual(mcp.mcpServers.supaflow, hosted
       ? { type: 'http', url: 'https://app.supa-flow.io/mcp' }
       : { command: 'supaflow', args: ['mcp'] });
   });
-  if (entry.name === 'supaflow') {
-    check('hosted: setup provides read-only onboarding without OpenAI-only wiring', () => {
+  if (hosted) {
+    check('hosted: exactly one workflow with a local safety reference and no executable components', () => {
       assert.equal(entry.homepage, manifest.homepage);
       assert.equal(manifest.onboardingSkill, undefined);
       assert.equal(manifest.extensions, undefined);
-      const setup = text(path.join(root, 'skills/setup/SKILL.md'));
-      assert(!fs.existsSync(path.join(root, 'skills/supaflow-setup')));
-      assert.match(setup, /^argument-hint: "\[workspace-name\]"$/m);
-      assert.match(setup, /read-only/);
-      for (const field of ['auth_status', 'workspaces_list', 'workspace_id', 'datasources_list']) {
-        assert(setup.includes('`' + field + '`'), 'missing onboarding contract ' + field);
+      assert.deepEqual(files.map(f => path.relative(root, f)).sort(), [
+        '.claude-plugin/icon.png', '.claude-plugin/plugin.json', '.mcp.json', 'LICENSE', 'README.md',
+        'skills/supaflow-workflow/SKILL.md', 'skills/supaflow-workflow/safety.md',
+      ]);
+      for (const component of ['hooks', 'commands', 'agents', 'mcpServers']) {
+        assert.equal(manifest[component], undefined);
       }
-      assert(text(path.join(root, 'skills/using-supaflow/SKILL.md')).includes('(../setup/SKILL.md)'));
-      for (const skill of ['manage-supaflow-agent', 'build-supaflow-connector']) {
-        assert(setup.includes(`(../${skill}/SKILL.md)`), `missing setup route to ${skill}`);
-      }
+      const skill = path.join(root, 'skills/supaflow-workflow/SKILL.md');
+      assert.match(text(skill), /\(safety\.md\)/);
+      assert.doesNotMatch(frontmatter(skill), /^(?:allowed-tools|hooks):/m);
     });
     check('hosted: directory icon and privacy policy are present', () => {
       assert.equal(manifest.privacyPolicyUrl, 'https://www.supa-flow.io/legal/privacy-policy');
@@ -193,35 +183,7 @@ for (const entry of marketplace.plugins) {
       assert(width >= 512 && width <= 2048);
       assert(icon.length < 2 * 1024 * 1024);
     });
-    check('hosted: no local runtime, scripts, hooks, or Code-only agent skill', () => {
-      for (const component of ['hooks', 'bin', 'scripts', 'skills/supaflow-agents']) {
-        assert(!fs.existsSync(path.join(root, component)), `local component: ${component}`);
-      }
-      for (const file of files) {
-        assert(file.endsWith('.md') || file.endsWith('.json') || path.basename(file) === 'LICENSE'
-          || file === path.join(root, manifest.icon),
-          `unexpected executable/asset: ${file}`);
-      }
-    });
-    for (const [skill, pin] of [['build-supaflow-connector', 'connector'], ['manage-supaflow-agent', 'agent']]) {
-      check(`hosted: ${skill} matches its upstream digest`, () => {
-        const bytes = fs.readFileSync(path.join(root, 'skills', skill, 'SKILL.md'));
-        const expected = text(path.join(repo, 'tests/fast', `${pin}-skill.sha256`)).trim();
-        assert.equal(createHash('sha256').update(bytes).digest('hex'), expected);
-      });
-    }
-    const localSkills = ['build-supaflow-connector', 'manage-supaflow-agent']
-      .map((name) => path.join(root, 'skills', name, 'SKILL.md'));
-    check('hosted: optional CLI skills contain only instructions and check host access', () => {
-      for (const file of localSkills) {
-        assert.deepEqual(walk(path.dirname(file)), [file]);
-        assert.doesNotMatch(frontmatter(file), /^allowed-tools:/m);
-        assert.match(text(file), /intended (?:machine|host)/);
-        assert.match(text(file), /supaflow (?:connectors|agent) --help/);
-      }
-    });
-    for (const file of files.filter((f) => /\/(?:skills|commands)\//.test(f) && f.endsWith('.md'))) {
-      if (localSkills.includes(file)) continue;
+    for (const file of files.filter((f) => f.startsWith(path.join(root, 'skills')) && f.endsWith('.md'))) {
       check(`hosted: no CLI leakage in ${path.relative(root, file)}`, () => {
         assert(!/(?:Bash\(|```(?:bash|shell|sh)\b|^allowed-tools:|supaflow (?:auth login|mcp|agent (?:start|stop|upgrade|remove))|npm install|claude_desktop_config)/m.test(text(file)));
       });
@@ -230,6 +192,24 @@ for (const entry of marketplace.plugins) {
       assert(!/client_secret|client_id|redirect_uri|callback|bearer|headers|env/i.test(JSON.stringify(mcp)));
     });
   } else {
+    check('Code: dbt operations keep revision and credential safeguards', () => {
+      const workflow = text(path.join(root, 'skills/using-supaflow/SKILL.md'));
+      assert.match(workflow, /Before `dbt_git_discard`[^.]*explicit confirmation/);
+      assert.match(workflow, /expected_working_blob_sha256/);
+      assert.match(workflow, /poll the returned `init_job_id`.*before listing or editing files/);
+      assert.match(workflow, /credentialGate\.selectedCredentialId/);
+      assert.match(workflow, /credentialGate\.compatibleAccounts\[\]\.id/);
+    });
+    for (const [skill, pin] of [['build-supaflow-connector', 'connector'], ['manage-supaflow-agent', 'agent']]) {
+      check(`Code: ${skill} matches the upstream digest and checks host access`, () => {
+        const file = path.join(root, 'skills', skill, 'SKILL.md');
+        const expected = text(path.join(repo, 'tests/fast', `${pin}-skill.sha256`)).trim();
+        assert.equal(createHash('sha256').update(fs.readFileSync(file)).digest('hex'), expected);
+        assert.doesNotMatch(frontmatter(file), /^allowed-tools:/m);
+        assert.match(text(file), /intended (?:machine|host)/);
+        assert.match(text(file), /supaflow (?:connectors|agent) --help/);
+      });
+    }
     check('Code: installation and setup advertise the same minimums as the SessionStart check', () => {
       const setup = text(path.join(root, 'skills/using-supaflow/setup-preamble.md'));
       for (const source of [entry.description, manifest.description, text(path.join(root, 'README.md')), setup]) {
@@ -268,10 +248,6 @@ for (const entry of marketplace.plugins) {
       assert(fs.existsSync(path.join(root, 'hooks/check-setup.sh')));
       assert(!fs.existsSync(path.join(root, 'skills/supaflow-agents')));
       assert(fs.existsSync(path.join(root, 'skills/manage-supaflow-agent/local-mcp.md')));
-      for (const name of ['build-supaflow-connector', 'manage-supaflow-agent']) {
-        const skill = path.join('skills', name, 'SKILL.md');
-        assert.deepEqual(fs.readFileSync(path.join(root, skill)), fs.readFileSync(path.join(repo, 'plugins/supaflow', skill)));
-      }
       assert.match(text(path.join(root, 'skills/using-supaflow/setup-preamble.md')),
         /supported only in Claude Code with a local shell/);
     });

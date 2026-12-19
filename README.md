@@ -4,12 +4,12 @@ This marketplace offers two plugins from [Supaflow Data](https://www.supa-flow.i
 
 | Package | Installable name | Intended use | Execution surface |
 | --- | --- | --- | --- |
-| [Supaflow Data](plugins/supaflow/README.md) | `supaflow` | Public marketplace submission; Claude web, Desktop chat, Cowork, and hosted workflows in Claude Code | Production HTTP MCP with OAuth plus optional connector and agent skills for CLI-capable sessions |
+| [Supaflow](plugins/supaflow/README.md) | `supaflow` | Claude web, Desktop chat, Cowork and hosted workflows in Claude Code | Hosted HTTP MCP with OAuth and one bundled workflow skill |
 | [Supaflow Code](plugins/supaflow-code/README.md) | `supaflow-code` | GitHub installs in Claude Code with a local shell | Local CLI-backed stdio MCP, CLI commands, and private-agent lifecycle support |
 
 ## Install from GitHub in Claude Code
 
-- **Supaflow Data** — Follow the [Claude setup guide](https://www.supa-flow.io/agentic-data-pipelines/claude-plugin) and [enable Claude under OAuth applications](https://www.supa-flow.io/docs/settings/api-keys#enable-api-access-first). The hosted package includes read-only onboarding through a natural-language setup request or `/supaflow:setup` where slash commands are supported.
+- **Supaflow** — Follow the [Claude setup guide](https://www.supa-flow.io/agentic-data-pipelines/claude-plugin) and [enable Claude under OAuth applications](https://www.supa-flow.io/docs/settings/api-keys#enable-api-access-first). Ask “Which Supaflow workspaces can I access?” for a read-only check.
 - **Supaflow Code** — In a local Claude Code session with Node.js 20+ and Python 3, [install and authenticate Supaflow CLI 0.13.0 or newer](plugins/supaflow-code/README.md#local-prerequisites). The local MCP server uses the CLI’s credentials.
 
 Register the repository as a marketplace, then install the desired edition by its full ID:
@@ -21,7 +21,7 @@ claude plugin install supaflow-code@supaflow
 
 For MCP-only workflows in Claude Code, choose `supaflow@supaflow` instead. Installing the repository's marketplace does not install both plugins. These commands fetch the published GitHub revision, not uncommitted local changes.
 
-For Claude web, Desktop chat, and Cowork, use the **Supaflow Data** package. Add a published marketplace through **Customize > Plugins > Add > Add marketplace**, or upload only the `plugins/supaflow` folder as a ZIP for a private test. Find **supaflow** under **Overview → Connectors**, choose **Connect** and complete OAuth for the intended account. Adding a plugin alone does not authenticate its connector. The public directory listing requires a separate submission and approval; this restructuring does not publish either package.
+For Claude web, Desktop chat, and Cowork, use the **Supaflow** package. Add a published marketplace through **Customize > Plugins > Add > Add marketplace**, or upload only the `plugins/supaflow` folder as a ZIP for a private test. Find **supaflow** under **Overview → Connectors**, choose **Connect** and complete OAuth for the intended account.
 
 ## Layout
 
@@ -47,13 +47,13 @@ docs/
 
 The repository root is a marketplace, not an installable plugin. Every marketplace `source` points at one self-contained folder. There are no cross-package symlinks or runtime imports.
 
-## Shared hosted skills
+## Where skills live
 
-Both editions use `skills/<name>/SKILL.md` for slash invocation. Keep the task names and argument hints stable. The local Code edition retains its own CLI permissions and setup gate.
+The hosted plugin bundles [supaflow-workflow](plugins/supaflow/skills/supaflow-workflow/SKILL.md) and its [safety reference](plugins/supaflow/skills/supaflow-workflow/safety.md). These cover setup, workspace selection, approvals and verification even when Claude cannot load server skills. Ask for a task in plain language. The former hosted task shortcuts such as `/supaflow:setup` are no longer bundled.
 
-The hosted Codex skills in `supaflow-ai-plugins/plugins/supaflow/skills/` are the source for the public OpenAI ZIP and this repository's standalone hosted package. Edit the source and follow the [sync instructions](https://github.com/supaflow-labs/supaflow-ai-plugins/blob/main/vendors/openai/README.md#sync-the-public-skills). The two CLI skills still originate in `supaflow-connector-dev-skills/public/`.
+Supported clients can discover the detailed workflows through the hosted MCP server. Edit those guides in [supaflow-ai-plugins](https://github.com/supaflow-labs/supaflow-ai-plugins#check-the-mcp-skill-catalogs) and regenerate the server catalog there. Keep the hosted plugin independent of the detailed skill tree.
 
-Both PR workflows compare all hosted skill files directly. Push paired changes to branches with the same name in both repositories. CI uses the corresponding branch in the other repository when present and otherwise compares with its main branch. Re-run the first check after pushing the second branch.
+Supaflow Code keeps its CLI setup, task shortcuts, Python connector and private agent skills. Both plugin repositories compare the local `manage-supaflow-agent` directory in CI. For changes to that directory, use matching branches. Otherwise CI checks the peer's main branch.
 
 ## Develop and validate without installing
 

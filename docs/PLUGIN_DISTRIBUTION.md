@@ -1,22 +1,18 @@
 # Plugin distribution and migration
 
-## Shared connector skill
+## Maintaining the two editions
 
-Copy `public/build-supaflow-connector/SKILL.md` from the reviewed
-`supaflow-connector-dev-skills` revision into both packages. Record the file's
-SHA-256 in `tests/fast/connector-skill.sha256`, update both package versions
-and run `tests/run-tests.sh --medium`. Verify template and suite availability
-on the target CLI before using them. Hosted MCP alone cannot run these checks.
+The hosted package ships one `supaflow-workflow` skill with a local safety reference. Check that it supports onboarding and safe tool use with server skills unavailable. For supported clients, verify `skills/list`, `skills/get` and `resources/read` against the target service before rolling out the smaller package. Confirm the client can load the requested task and its references. Connecting to the tools alone does not establish this.
 
-## Version 0.4.3 review
+The [AI plugins repository](https://github.com/supaflow-labs/supaflow-ai-plugins#check-the-mcp-skill-catalogs) owns detailed MCP guides and their generation. Keep them out of this package. Review changes to server behavior and follow the directory's disclosure and review requirements.
 
-Both CLI skills matched [shared skills commit 490fa7132b186642ad2e2429a19bed9f4769304e](https://github.com/supaflow-labs/supaflow-connector-dev-skills/commit/490fa7132b186642ad2e2429a19bed9f4769304e) byte for byte. Release verification includes a fresh scaffold with the released CLI and SDK default and trials of the exact provider archive.
+For Supaflow Code, copy the two reviewed `SKILL.md` files from `supaflow-connector-dev-skills/public/` into the corresponding `plugins/supaflow-code/skills/` directories. Update `tests/fast/connector-skill.sha256` and `tests/fast/agent-skill.sha256` as appropriate. Preserve the Code-only `local-mcp.md` reference. Check the local agent skill against its Codex counterpart, update the affected package version and run the offline suite.
 
 ## Source boundaries
 
 The repository's `.claude-plugin/marketplace.json` is a catalog. It points at two self-contained packages:
 
-- `plugins/supaflow`: original identity `supaflow`, display name Supaflow Data, hosted HTTP MCP with optional CLI-aware Python connector and private-agent skills.
+- `plugins/supaflow`: identity `supaflow`, display name Supaflow, hosted HTTP MCP and one workflow skill.
 - `plugins/supaflow-code`: identity `supaflow-code`, display name Supaflow Code, local CLI-backed stdio MCP plus CLI workflows; supported in Claude Code only.
 
 Keep the existing marketplace name `supaflow` so repository registration remains stable. Plugin entry names match the corresponding manifest names. Source paths are relative to the repository root. Every package contains its own README, license, manifest, MCP config, and referenced skill files; no sibling or repository-root runtime dependency is allowed.
@@ -64,7 +60,7 @@ bash tests/run-tests.sh --medium
 
 Before publishing, explicitly authorize and test each chosen host/package:
 
-- Hosted: install the Supaflow Data package, connect through OAuth, verify the intended personal/org identity and workspace, list datasources/pipelines, traverse sparse selected-object pages, and run one authorized normal sync while monitoring its specific job to terminal.
+- Hosted: install the Supaflow package, connect through OAuth, verify the intended personal/org identity and workspace, list datasources/pipelines, traverse sparse selected-object pages, and run one authorized normal sync while monitoring its specific job to terminal.
 - Code: load/install Supaflow Code in Claude Code; verify the local CLI account/workspace, stdio discovery, hook setup behavior, namespaced command loading, and requested local workflows. Local-agent changes need their own explicit authorization.
 - A previously working bare connector does not prove the newly packaged skills were installed or exercised.
 - A failed terminal sync proves dispatch/monitoring, not successful replication; fix the destination/source issue and obtain authorization before retrying.
